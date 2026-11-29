@@ -14,7 +14,16 @@ APPS = json.loads((ROOT / 'data/calendar.json').read_text())['applications']
 class ApplicationCalendar(unittest.TestCase):
     def test_windows_and_uncertain_dates(self):
         entries = {a['u']:a for a in APPS}
-        for u,start,end in [('ঢাকা বিশ্ববিদ্যালয়','2026-11-11','2026-11-25'),('কুয়েট (KUET)','2026-11-10','2026-12-10'),('রাজশাহী বিশ্ববিদ্যালয়','2026-11-15','2026-11-30'),('জগন্নাথ বিশ্ববিদ্যালয়','2026-11-25','2026-12-10'),('চট্টগ্রাম বিশ্ববিদ্যালয়','2026-12-10','2027-01-10'),('কুমিল্লা বিশ্ববিদ্যালয়','2026-12-10','2026-12-31'),('মিস্ট (MIST)','2027-01-05','2027-01-21')]:
+        for u,start,end in [
+            ('ঢাকা বিশ্ববিদ্যালয়','2026-11-11','2026-11-28'),
+            ('কুয়েট (KUET)','2026-11-10','2026-12-10'),
+            ('রাজশাহী বিশ্ববিদ্যালয়','2026-11-15','2026-11-30'),
+            ('জগন্নাথ বিশ্ববিদ্যালয়','2026-11-25','2026-12-10'),
+            ('চট্টগ্রাম বিশ্ববিদ্যালয়','2026-12-10','2027-01-10'),
+            ('কুমিল্লা বিশ্ববিদ্যালয়','2026-12-10','2026-12-31'),
+            ('মিস্ট (MIST)','2027-01-05','2027-01-21'),
+            ('রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয় (RUET)','2026-12-12','2027-01-07'),
+        ]:
             self.assertEqual((entries[u]['s'],entries[u]['e']),(start,end))
         self.assertEqual(entries['বুয়েট (BUET)']['e'], '2027-01-07')
         self.assertEqual((entries['জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']['s'], entries['জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']['e']), ('2026-11-22', '2026-12-15'))
@@ -22,7 +31,7 @@ class ApplicationCalendar(unittest.TestCase):
         self.assertIn('বিকাল ৫টা', UNIS['KUET']['apply_end'])
         self.assertIn('দুপুর ১২টা', UNIS['JnU']['apply_window'])
         self.assertIsNone(UNIS['KhU']['apply_start'])
-        self.assertIn('মতভেদ', UNIS['AGRI']['exam_date'])
+        self.assertEqual(UNIS['AGRI']['exam_sort_date'], '2027-01-02')
 
     def test_render_filter_and_unknown_end(self):
         js = re.search(r'<script>\s*(var APPLICATIONS = .*?)</script>', CAL, re.S).group(1)

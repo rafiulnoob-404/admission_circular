@@ -9,7 +9,7 @@
   .card-controls input,.card-controls select{min-height:48px}
   .flash-summary{padding:12px 20px;background:#fff}
   .flash-row + .flash-row{border-top:1px solid var(--edge);margin-top:10px;padding-top:10px}
-  .flash-row b{display:block;color:var(--bar);font-family:'KS',sans-serif}
+  .flash-row b{display:block;color:var(--inkc, var(--bar));font-family:'KS',sans-serif;font-weight:700}
   .flash-row p{margin:4px 0 0;color:var(--ink)}
   .flash-caveat{margin:0;padding:12px 20px;background:#fff6e5;color:#6a4300;border-top:1px solid #f0d6a1}
   .flash-meta{padding:10px 20px;color:#685051;background:#fff;line-height:1.5}
