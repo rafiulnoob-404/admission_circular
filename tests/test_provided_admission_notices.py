@@ -1,6 +1,5 @@
-"""Regression coverage for the supplied MIST, JU and BUET notices."""
+"""Regression coverage for the OCR-transcribed MIST, JU and BUET notices."""
 import json
-import os
 import re
 import subprocess
 import unittest
@@ -12,7 +11,7 @@ ELIG = (ROOT / 'eligibility.html').read_text()
 CAL = (ROOT / 'calendar.html').read_text() + (ROOT / 'data/calendar.json').read_text()
 DATA = json.loads((ROOT / 'data/universities.json').read_text())
 UNIS = {u['short']: u for u in DATA['universities']}
-CHECKER = {u['short']: u for u in [{'short':u['short'], 'name_bn':u.get('checker_name_bn',u['name_bn']), 'rules':u.get('elig_rules',[])} for u in json.loads((ROOT / 'data/universities.json').read_text())['universities']]}
+CHECKER = {u['short']: u for u in [{'short':u['short'], 'name_bn':u.get('checker_name_bn',u['name_bn']), 'rules':u.get('elig_rules',[])} for u in DATA['universities']]}
 APPS = {a['u']: a for a in json.loads((ROOT / 'data/calendar.json').read_text())['applications']}
 
 def card(k):
@@ -35,13 +34,14 @@ class ProvidedNotices(unittest.TestCase):
 
     def test_mist_notice_data_in_all_surfaces(self):
         u = UNIS['MIST']
-        self.assertIsNone(u['seats'])
+        self.assertIn('উল্লেখ নেই', u['seats'])
         self.assertEqual([x['exam_time'] for x in u['unit_list']], ['সকাল ১০টা–১১টা', 'সকাল ৯টা–১২টা', 'বিকাল ২টা–৪টা'])
         self.assertIsNone(u['application_schedule'])  # Disputed; do not compute misleading application status.
-        for item in ('১,৩০০', '১,৫০০', '১,১০০', 'গণিত ২৫', 'প্রতিটিতে ৩.৫০'):
-            self.assertIn(item, (ROOT / 'mist-admission.html').read_text())
+        mist_page = (ROOT / 'mist-admission.html').read_text()
+        for item in ('১,৩০০', '১,৫০০', '১,১০০', 'গণিত ২৫', 'প্রতিটিতে ৩.৫০', '01769024054', 'Mathematics and Data Science'):
+            self.assertIn(item, mist_page)
         self.assertIn('MIST ওয়েব নোটিশে ২২ জানুয়ারি', CAL)
-        self.assertIn('SSC-র চতুর্থ বিষয় বাদে', (ROOT / 'mist-admission.html').read_text())
+        self.assertIn('SSC-র চতুর্থ বিষয় বাদে', mist_page)
         self.assertEqual(CHECKER['MIST']['rules'], [])
 
     def test_ju_rules_mirror_and_thresholds(self):
@@ -49,7 +49,7 @@ class ProvidedNotices(unittest.TestCase):
         self.assertEqual(rules, CHECKER['JU']['rules'])
         self.assertTrue(all(r['partial'] for r in rules))
         self.assertEqual((APPS['জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']['s'], APPS['জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']['e']), ('2026-11-22', '2026-12-15'))
-        self.assertEqual(UNIS['JU']['seats'], '১,৮৪৮টি')
+        self.assertIn('১,৮৪৮টি', UNIS['JU']['seats'])
         self.assertIn('সম্ভাব্য', UNIS['JU']['exam_date'])
         self.assertIn('row.rule.partial', ELIG)
         check = re.search(r'function check\(rule,d\)\{.*?\n\}', ELIG, re.S).group()
@@ -66,15 +66,11 @@ for(const [n,x,expected] of [
 '''
         subprocess.run(['node', '-e', script], check=True, capture_output=True, text=True)
 
-    def test_supplied_copies_are_accessible_from_details(self):
-        for prefix, count in [('mist', 3), ('ju', 5)]:
+    def test_ocr_text_replaces_all_image_files(self):
+        for prefix in ('buet', 'butex', 'mist', 'ju', 'medical', 'jnu'):
             page = (ROOT / (prefix + '-admission.html')).read_text()
-            for i in range(1, count + 1):
-                f = 'notices/2026-27/' + prefix + '-' + str(i) + '.jpg'
-                self.assertIn(f, page)
-                self.assertTrue((ROOT / f).is_file())
-        for i in (1, 2):
-            self.assertTrue((ROOT / ('notices/2026-27/ju-seats-' + str(i) + '.jpg')).is_file())
+            self.assertNotIn('.jpg', page)
+            self.assertIn('OCR', page)
         self.assertIn('অফিসিয়াল ডোমেইনে হোস্ট করা নয়', (ROOT / 'buet-admission.html').read_text())
 
 if __name__ == '__main__':

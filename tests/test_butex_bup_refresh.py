@@ -17,9 +17,8 @@ class NewNotices(unittest.TestCase):
         self.assertEqual(uni['elig_rules'], CHECK['BUTEX']['rules'])
         self.assertEqual(uni['exam_sort_date'], '2027-01-29')
         self.assertEqual(uni['application_schedule']['end'], '2027-01-10T23:59:59+06:00')
-        self.assertEqual(uni['seats'], '৬৩০টি')
+        self.assertIn('৬৩০টি', uni['seats'])
         self.assertIn('2027-01-29', CAL)
-        for n in range(1, 4): self.assertTrue((ROOT / f'notices/2026-27/butex-{n}.jpg').exists())
         check = re.search(r'function check\(rule,d\)\{.*?\n\}', ELIG, re.S)[0]
         js = 'function bn(x){return String(x)};function fmt(x){return x.toFixed(2)};' + check + '\nconst rule=' + json.dumps(uni['elig_rules'][0], ensure_ascii=False) + ''';
 const d={ssc:{year:2024,gpa:4},hsc:{year:2026,group:'বিজ্ঞান',gpa:4},subj:{'গণিত':4.5,'পদার্থবিজ্ঞান':4.5,'রসায়ন':4,'ইংরেজি':4}};
@@ -30,12 +29,12 @@ d.subj['ইংরেজি']=3.5;d.subj['গণিত']=3.5; if(check(rule,d).st
 '''
         subprocess.run(['node', '-e', js], check=True, capture_output=True, text=True)
 
-    def test_butex_notice_and_header(self):
+    def test_butex_notice_ocr_text_and_header(self):
         detail = (ROOT / 'butex-admission.html').read_text()
-        self.assertIn('বিজ্ঞপ্তির তারিখ: ১৯ নভেম্বর ২০২৬', detail)
-        self.assertIn('BUT YES PIN', detail)
-        self.assertIn('notices/2026-27/butex-3.jpg">পৃষ্ঠা ২', detail)
-        self.assertIn('notices/2026-27/butex-2.jpg">পৃষ্ঠা ৩', detail)
+        for text in ('বিজ্ঞপ্তির তারিখ: ১৯ নভেম্বর ২০২৬', 'BUT YES PIN', 'BUT HELP USER',
+                     'ইয়ার্ন ইঞ্জিনিয়ারিং', '০১৫০০-১২১১২১', '০১৫৫৪-৯২৬২২০', 'রাশেদা বেগম দিনা'):
+            self.assertIn(text, detail)
+        self.assertNotIn('.jpg', detail)
         self.assertIn('butex-admission.html', INDEX)
         self.assertIn('buet-admission.html', INDEX)
         for path in ROOT.glob('*.html'):
@@ -50,12 +49,13 @@ d.subj['ইংরেজি']=3.5;d.subj['গণিত']=3.5; if(check(rule,d).st
             self.assertIn(day, CAL)
         self.assertNotIn('2027-01-14', CAL)
         self.assertEqual(UNIS['RUET']['exam_sort_date'], '2027-01-28')
+        self.assertEqual(UNIS['RUET']['application_schedule']['start'][:10], '2026-12-12')
         self.assertIn('FMS', (ROOT / 'bup-admission.html').read_text())
 
-    def test_conflicts_and_date_semantics(self):
-        self.assertIsNone(UNIS['AGRI']['exam_sort_date'])
-        self.assertIn('মতভেদ', UNIS['AGRI']['exam_date'])
-        self.assertIn('দিন অনিশ্চিত', CAL)
+    def test_verified_schedules_and_remaining_conflicts(self):
+        self.assertEqual(UNIS['AGRI']['exam_sort_date'], '2027-01-02')
+        self.assertIn('৩,৭৯৫', UNIS['AGRI']['seats'])
+        self.assertIn('১,৬০০', UNIS['AGRI']['fee'])
         self.assertIsNone(UNIS['MIST']['application_schedule'])
         self.assertIsNone(UNIS['MIST']['exam_sort_date'])
         self.assertIn('MIST ওয়েব নোটিশে ২২ জানুয়ারি', CAL)

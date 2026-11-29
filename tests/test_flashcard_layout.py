@@ -8,16 +8,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = (ROOT / 'index.html').read_text()
 DATA = json.loads((ROOT / 'data/universities.json').read_text())['universities']
+EXPECTED_ORDER = ['ফরম পূরণ / আবেদন', 'ভর্তি পরীক্ষা', 'যোগ্যতা', 'আসন সংখ্যা', 'পরীক্ষার ধরন']
 
 class FlashCards(unittest.TestCase):
-    def test_all_cards_have_short_sections_and_detail_link(self):
+    def test_all_cards_have_five_ordered_sections_and_detail_link(self):
         for u in DATA:
             with self.subTest(university=u['short']):
                 card = re.search(r'<article\b[^>]*data-file="' + re.escape(u['short']) + r'"[^>]*>.*?</article>', INDEX, re.S).group()
-                for field in ['যোগ্যতা সংক্ষেপে', 'ফরম পূরণ / আবেদন', 'ভর্তি পরীক্ষা', 'ইউনিট / প্রোগ্রাম', 'বিস্তারিত বিজ্ঞপ্তি ও তথ্য']:
-                    self.assertIn(field, card)
-                self.assertLess(card.index('যোগ্যতা সংক্ষেপে'), card.index('ফরম পূরণ / আবেদন'))
-                self.assertIn(u['exam_date'], html.unescape(card))
+                rows = re.findall(r'<div class="flash-row"><b>(.*?)</b><p>(.*?)</p></div>', card, re.S)
+                self.assertEqual([r[0] for r in rows], EXPECTED_ORDER)
+                self.assertIn('বিস্তারিত বিজ্ঞপ্তি ও তথ্য', card)
+                self.assertIn(u['exam_date'].split(' (')[0], html.unescape(rows[1][1]))
                 self.assertIn('href="'+u['details_page']+'" target="_blank"', card)
                 self.assertIn('class="dlbtn"', card)
                 detail = html.unescape((ROOT / u['details_page']).read_text())
@@ -31,8 +32,11 @@ class FlashCards(unittest.TestCase):
         mist = re.search(r'<article\b[^>]*data-file="MIST"[^>]*>.*?</article>', INDEX, re.S).group()
         self.assertIn('সূচি নিয়ে মতভেদ', mist)
         self.assertIn('১৫/২২ জানুয়ারি', mist)
+        cou = re.search(r'<article\b[^>]*data-file="CoU"[^>]*>.*?</article>', INDEX, re.S).group()
+        self.assertIn('শেষ তারিখে অমিল', cou)
         agri = re.search(r'<article\b[^>]*data-file="AGRI"[^>]*>.*?</article>', INDEX, re.S).group()
-        self.assertIn('সূত্রভেদে অমিল', agri)
+        self.assertIn('২ জানুয়ারি ২০২৭', agri)
+        self.assertIn('৩,৭৯৫', agri)
         du = (ROOT / 'du-admission.html').read_text()
         for unit in ['du-science.html','du-arts.html','du-business.html','du-fine-arts.html','du-iba.html']:
             self.assertIn(unit, du)
