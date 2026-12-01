@@ -11,8 +11,8 @@ class JsonLoading(unittest.TestCase):
     def test_shared_university_data_and_calendar_structure(self):
         data = json.loads((ROOT / 'data/universities.json').read_text())
         cal = json.loads((ROOT / 'data/calendar.json').read_text())
-        self.assertEqual(len(data['universities']), 22)
-        self.assertEqual(len({u['short'] for u in data['universities']}), 22)
+        self.assertEqual(len(data['universities']), 24)
+        self.assertEqual(len({u['short'] for u in data['universities']}), 24)
         self.assertGreater(len(cal['events']), 30)
         self.assertGreater(len(cal['applications']), 5)
         self.assertNotIn('id="card-data"', (ROOT / 'index.html').read_text())

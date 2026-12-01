@@ -35,7 +35,7 @@ class Schedules(unittest.TestCase):
     def test_moved_events_and_removed_dates(self):
         for university, dates in {'রাজশাহী বিশ্ববিদ্যালয়': ['2027-02-12', '2027-02-13', '2027-02-20'],
                                   'খুলনা বিশ্ববিদ্যালয়': ['2027-02-04', '2027-02-05'],
-                                  'মিস্ট (MIST)': ['2027-01-15', '2027-01-22', '2027-02-05', '2027-02-06']}.items():
+                                  'মিস্ট (MIST)': ['2027-02-05', '2027-02-06']}.items():
             events = [e['s'] for e in json.loads((ROOT / 'data/calendar.json').read_text())['events'] if e['u'] == university]
             self.assertEqual(sorted(events), dates)
         self.assertFalse(any(e['s']=='2027-01-24' and e.get('e')=='2027-01-26' and e['u'].startswith('যশোর') for e in json.loads((ROOT / 'data/calendar.json').read_text())['events']))
@@ -48,8 +48,8 @@ class Schedules(unittest.TestCase):
             self.assertEqual(next(e for e in entries if e['short'] == short)['rules'], [])
 
     def test_all_cards_remain_and_new_ones_are_mirrored(self):
-        self.assertEqual(len(UNIS), 22)
-        self.assertEqual(len(re.findall(r'<article\b[^>]*data-file=', INDEX)), 22)
+        self.assertEqual(len(UNIS), 24)
+        self.assertEqual(len(re.findall(r'<article\b[^>]*data-file=', INDEX)), 24)
         order = re.findall(r'<article\b[^>]*data-file="([^"]+)"', INDEX)
         self.assertEqual(order, [u['short'] for u in DATA['universities']])
         checker = [{'short':u['short'], 'name_bn':u.get('checker_name_bn',u['name_bn']), 'rules':u.get('elig_rules',[])} for u in json.loads((ROOT / 'data/universities.json').read_text())['universities']]
@@ -72,7 +72,7 @@ class Schedules(unittest.TestCase):
                 self.assertTrue(any(e['s']==date and e['u']==university for e in json.loads((ROOT / 'data/calendar.json').read_text())['events']))
 
     def test_current_schedule_corrections(self):
-        self.assertEqual(DATA['updated'], '১১ নভেম্বর ২০২৬')
+        self.assertEqual(DATA['updated'], '১ ডিসেম্বর ২০২৬')
         self.assertEqual(UNIS['AAUB']['source_url']['kind'], 'official')
         self.assertIsNone(UNIS['KhU']['apply_start'])
         self.assertIn('আবেদনের সময়সূচি পরে জানানো হবে', card('KhU'))

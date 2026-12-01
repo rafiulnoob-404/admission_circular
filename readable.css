@@ -38,9 +38,168 @@
   .card .seal {width:68px;height:68px;min-width:68px}
   .card .names {min-width:0}
   .card .refpill {white-space:nowrap}
+
+  /* Automatic Date & Notice Sync UI (light palette) */
+  .sync-bar {
+    margin: 0 0 14px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #fffdf9 0%, #f5f9ff 100%);
+    border: 1px solid #d5e3f3;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sync-bar-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #204a6d;
+  }
+  .sync-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1f8b4c;
+    box-shadow: 0 0 0 3px rgba(31, 139, 76, 0.18);
+    flex: 0 0 auto;
+  }
+  .sync-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sync-pill {
+    appearance: none;
+    border: 1px solid #c7d9ec;
+    background: #ffffff;
+    color: #244866;
+    border-radius: 999px;
+    padding: 7px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .sync-pill:hover {
+    background: #eef5fd;
+    border-color: #93b8df;
+  }
+  .sync-pill.active {
+    background: #1f5980;
+    border-color: #1f5980;
+    color: #ffffff;
+  }
+  .deadline-countdown {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+    margin-left: 4px;
+    vertical-align: baseline;
+  }
+  .deadline-countdown.is-open {
+    background: #e6f6ec;
+    color: #176639;
+    border: 1px solid #b7e2c7;
+  }
+  .deadline-countdown.is-upcoming {
+    background: #e8f2fd;
+    color: #1c5384;
+    border: 1px solid #bdd7f5;
+  }
+  .deadline-countdown.is-pending {
+    background: #fff5df;
+    color: #7c4f00;
+    border: 1px solid #ecd095;
+  }
+  .deadline-countdown.is-closed {
+    background: #f4ecee;
+    color: #6b4c52;
+    border: 1px solid #dfd0d3;
+  }
+  .chip.exam-status {
+    background: #f2f7fc;
+    color: #1f4f75;
+    border: 1px solid #cadef0;
+  }
+  .chip.exam-status.is-today,
+  .chip.exam-status.is-soon {
+    background: #fff0e5;
+    color: #8c3800;
+    border-color: #f2c3a2;
+  }
+  .chip.admit-status.is-open {
+    background: #e6f6ec;
+    color: #176639;
+    border: 1px solid #b7e2c7;
+  }
+  .chip.admit-status.is-soon {
+    background: #eef4ff;
+    color: #214e8a;
+    border: 1px solid #c3d7fa;
+  }
+  .cal-jumps {
+    margin: 0 0 12px;
+  }
+  .cal-jumps a.sync-pill {
+    text-decoration: none;
+    display: inline-block;
+  }
+  .portal-check-note {
+    margin: 0;
+    padding: 9px 20px;
+    background: #f6f9fe;
+    color: #244b6b;
+    border-top: 1px solid #dce7f5;
+  }
+  .portal-check-note.is-pending {
+    background: #fffaf0;
+    color: #6e4805;
+    border-top: 1px solid #eed9ae;
+  }
+  .sync-inline-tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .sync-inline-tag.pending {
+    background: #fff3d6;
+    color: #7a4b00;
+    border: 1px solid #ecd093;
+  }
+  .sync-inline-tag.partial {
+    background: #e8f2fd;
+    color: #1c5384;
+    border: 1px solid #bdd7f5;
+  }
+  .elig-sync-row {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #e2d4d6;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .elig-sync-row a {
+    color: #822f3d;
+    font-weight: 700;
+  }
+  .detail-live-sync {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f4f9ff;
+    border: 1px solid #cfe1f5;
+    color: #1f4c73;
+  }
 }
 
 @media print {
   body, body * { font-size: 14px !important; }
   body :where(h1,h2,h3), body :where(h1,h2,h3) * { font-size: 20px !important; }
+  .sync-bar, .detail-live-sync { display: none !important; }
 }
