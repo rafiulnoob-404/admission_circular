@@ -56,9 +56,9 @@ d.subj['ইংরেজি']=3.5;d.subj['গণিত']=3.5; if(check(rule,d).st
         self.assertEqual(UNIS['AGRI']['exam_sort_date'], '2027-01-02')
         self.assertIn('৩,৭৯৫', UNIS['AGRI']['seats'])
         self.assertIn('১,৬০০', UNIS['AGRI']['fee'])
-        self.assertIsNone(UNIS['MIST']['application_schedule'])
-        self.assertIsNone(UNIS['MIST']['exam_sort_date'])
-        self.assertIn('MIST ওয়েব নোটিশে ২২ জানুয়ারি', CAL)
+        self.assertEqual(UNIS['MIST']['application_schedule']['start'], '2027-01-05T10:00:00+06:00')
+        self.assertEqual(UNIS['MIST']['exam_sort_date'], '2027-02-05')
+        self.assertIn('2027-02-05', CAL)
         for name in ['index.html', 'calendar.html', 'eligibility.html']:
             page = (ROOT / name).read_text()
             self.assertIn('data-bd-today', page)

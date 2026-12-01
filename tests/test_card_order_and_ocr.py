@@ -29,7 +29,7 @@ class CardOrderAndZeroImages(unittest.TestCase):
     def test_all_22_cards_exact_five_row_order(self):
         expected = ['ফরম পূরণ / আবেদন', 'ভর্তি পরীক্ষা', 'যোগ্যতা', 'আসন সংখ্যা', 'পরীক্ষার ধরন']
         cards = re.findall(r'<article\b[^>]*data-file="([^"]+)"[^>]*>(.*?)</article>', INDEX, re.S)
-        self.assertEqual(len(cards), 22)
+        self.assertEqual(len(cards), 24)
         for short, body in cards:
             with self.subTest(card=short):
                 rows = re.findall(r'<div class="flash-row"><b>(.*?)</b><p>(.*?)</p></div>', body, re.S)

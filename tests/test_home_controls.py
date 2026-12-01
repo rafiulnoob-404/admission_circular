@@ -13,7 +13,7 @@ UNIS = {u['short']: u for u in DATA['universities']}
 
 class HomeControls(unittest.TestCase):
     def test_sources_and_update_on_every_card(self):
-        self.assertEqual(len(UNIS), 22)
+        self.assertEqual(len(UNIS), 24)
         for short, uni in UNIS.items():
             with self.subTest(short=short):
                 card = re.search(r'<article\b[^>]*data-file="' + short + r'"[^>]*>.*?</article>', INDEX, re.S).group()
@@ -35,7 +35,7 @@ class HomeControls(unittest.TestCase):
 
     def test_sort_filter_and_deadlines_in_actual_javascript(self):
         stub = r'''
-const data = JSON.parse(process.env.DATA);
+const data = JSON.parse(require('fs').readFileSync(process.env.DATA_PATH, 'utf8'));
 let now = Date.parse('2026-11-11T12:00:00+06:00'); Date.now = () => now;
 const controls = {cardSearch:{value:'',addEventListener(n,fn){this.fn=fn}},cardSort:{value:'application',addEventListener(n,fn){this.fn=fn}},cardCount:{},noCards:{},homeDataStatus:{}};
 const cards = data.universities.map(u=>({dataset:{file:u.short},textContent:u.name_bn+' '+u.short,hidden:false,badge:null,
@@ -59,7 +59,7 @@ now=Date.parse('2027-01-07T15:00:01+06:00');controls.cardSearch.fn();if(badge('B
 now=Date.parse('2027-01-07T17:00:01+06:00');controls.cardSearch.fn();if(badge('BUET')!=='আবেদনের সময় শেষ')throw Error('submission end');
 '''
         import os
-        env = dict(os.environ, DATA=json.dumps(DATA, ensure_ascii=False))
+        env = dict(os.environ, DATA_PATH=str(ROOT / 'data/universities.json'))
         subprocess.run(['node', '-e', stub + (ROOT / 'home.js').read_text() + 'setImmediate(()=>{' + assertions + '});'], env=env, check=True, capture_output=True, text=True)
 
     def test_print_has_fragmentable_layout_and_bounded_pdf_render(self):

@@ -36,11 +36,12 @@ class ProvidedNotices(unittest.TestCase):
         u = UNIS['MIST']
         self.assertIn('উল্লেখ নেই', u['seats'])
         self.assertEqual([x['exam_time'] for x in u['unit_list']], ['সকাল ১০টা–১১টা', 'সকাল ৯টা–১২টা', 'বিকাল ২টা–৪টা'])
-        self.assertIsNone(u['application_schedule'])  # Disputed; do not compute misleading application status.
+        self.assertEqual(u['application_schedule']['start'], '2027-01-05T10:00:00+06:00')
+        self.assertEqual(u['application_schedule']['end'], '2027-01-21T23:59:59+06:00')
         mist_page = (ROOT / 'mist-admission.html').read_text()
         for item in ('১,৩০০', '১,৫০০', '১,১০০', 'গণিত ২৫', 'প্রতিটিতে ৩.৫০', '01769024054', 'Mathematics and Data Science'):
             self.assertIn(item, mist_page)
-        self.assertIn('MIST ওয়েব নোটিশে ২২ জানুয়ারি', CAL)
+        self.assertIn('2027-02-05', CAL)
         self.assertIn('SSC-র চতুর্থ বিষয় বাদে', mist_page)
         self.assertEqual(CHECKER['MIST']['rules'], [])
 
