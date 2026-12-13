@@ -109,20 +109,35 @@ if (check(allRule, oldSsc).state !== 'fail') throw Error('oldSsc');
         subprocess.run(['node', '-e', js], check=True, capture_output=True, text=True)
 
     def test_pending_and_partial_notice_portal_checks(self):
-        expected_pending = {'GST', 'KhU', 'NU', 'JUST', 'SUST', 'HSTU', 'AAUB', 'CUET'}
-        expected_partial = {'CU', 'CoU', 'RUET'}
+        # GST, KhU, CU, RUET moved to published after confirmed official notices/portals (13 Dec 2026 web check).
+        expected_pending = {'NU', 'JUST', 'SUST', 'HSTU', 'AAUB', 'CUET'}
+        expected_partial = {'CoU'}
         actual_pending = {u['short'] for u in DATA['universities'] if u.get('notice_status') == 'pending'}
         actual_partial = {u['short'] for u in DATA['universities'] if u.get('notice_status') == 'partial'}
         self.assertEqual(actual_pending, expected_pending)
         self.assertEqual(actual_partial, expected_partial)
 
-        for short in expected_pending | expected_partial:
+        for short in expected_pending:
             with self.subTest(short=short):
                 u = UNIS[short]
-                self.assertEqual(u['portal_checked_at'], '১ ডিসেম্বর ২০২৬')
+                self.assertEqual(u['portal_checked_at'], '১৩ ডিসেম্বর ২০২৬')
                 self.assertTrue(u.get('portal_status_bn'))
                 detail = (ROOT / u['details_page']).read_text(encoding='utf-8')
-                self.assertIn('১ ডিসেম্বর ২০২৬ পোর্টাল যাচাই', detail)
+                self.assertIn('১৩ ডিসেম্বর ২০২৬ পোর্টাল যাচাই', detail)
+
+        cou = UNIS['CoU']
+        self.assertEqual(cou['portal_checked_at'], '১৩ ডিসেম্বর ২০২৬')
+        self.assertTrue(cou.get('portal_status_bn'))
+        cou_detail = (ROOT / cou['details_page']).read_text(encoding='utf-8')
+        self.assertIn('১৩ ডিসেম্বর ২০২৬', cou_detail)
+
+        # Spot-check the newly published ones that used to be pending/partial.
+        for short in ('GST', 'KhU', 'CU', 'RUET'):
+            with self.subTest(published=short):
+                u = UNIS[short]
+                self.assertEqual(u['notice_status'], 'published')
+                self.assertEqual(u['portal_checked_at'], '১৩ ডিসেম্বর ২০২৬')
+                self.assertTrue(u.get('portal_status_bn'))
 
         tbd_names = {x['u'] for x in CAL['tbd']}
         self.assertIn('জাতীয় বিশ্ববিদ্যালয় (সম্মান)', tbd_names)
@@ -137,10 +152,12 @@ if (check(allRule, oldSsc).state !== 'fail') throw Error('oldSsc');
         self.assertEqual(repaired_index, INDEX)
 
         drifted_cal = json.loads(json.dumps(CAL))
-        drifted_cal['applications'][-1]['e'] = '2026-12-20'
+        bmu_app = next(a for a in drifted_cal['applications'] if 'মেরিটাইম' in a['u'])
+        bmu_app['e'] = '2026-12-20'
         repaired_cal, cal_drifts = sync_dates.sync_calendar_data(DATA, drifted_cal)
         self.assertTrue(any('BMU' in d for d in cal_drifts))
-        self.assertEqual(repaired_cal['applications'][-1]['e'], '2026-12-31')
+        repaired_bmu = next(a for a in repaired_cal['applications'] if 'মেরিটাইম' in a['u'])
+        self.assertEqual(repaired_bmu['e'], '2026-12-31')
 
     def test_date_sync_js_dhaka_time_and_live_filters(self):
         for page in (INDEX, CAL_HTML, ELIG):
@@ -174,7 +191,7 @@ if (afmc.bucket !== 'open' || afmc.daysRemaining !== 34) throw Error('AFMC ' + J
 if (buet.bucket !== 'open') throw Error('BUET ' + JSON.stringify(buet));
 if (bmu.bucket !== 'upcoming' || bmu.daysRemaining !== 4) throw Error('BMU ' + JSON.stringify(bmu));
 if (mist.bucket !== 'upcoming') throw Error('MIST ' + JSON.stringify(mist));
-if (gst.bucket !== 'pending') throw Error('GST ' + JSON.stringify(gst));
+if (gst.bucket !== 'upcoming' || gst.daysRemaining !== 14) throw Error('GST ' + JSON.stringify(gst));
 if (du.bucket !== 'closed' || ru.bucket !== 'closed') throw Error('DU/RU closed');
 
 const afmcExam = sync.computeExamInfo(byShort.AFMC, dec1Noon);

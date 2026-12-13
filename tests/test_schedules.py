@@ -25,8 +25,8 @@ class Schedules(unittest.TestCase):
                 self.assertIn(date, card(short))
 
     def test_application_windows_and_sources(self):
-        for short, text in {'RU': '৩০ নভেম্বর ২০২৬', 'CU': '১০ ডিসেম্বর ২০২৬ – ১০ জানুয়ারি ২০২৭',
-                            'JnU': '২৫ নভেম্বর ২০২৬ দুপুর ১২টা – ১০ ডিসেম্বর ২০২৬ রাত ১১:৫৯', 'CoU': '১০–৩১ ডিসেম্বর ২০২৬',
+        for short, text in {'RU': '৩০ নভেম্বর ২০২৬', 'CU': '১০ ডিসেম্বর ২০২৬ বিকাল ৪:০০ – ১০ জানুয়ারি ২০২৭',
+                            'JnU': '২৫ নভেম্বর ২০২৬ দুপুর ১২টা – ১০ ডিসেম্বর ২০২৬ রাত ১১:৫৯', 'CoU': '১৫–৩১ ডিসেম্বর ২০২৬',
                             'MIST': '২১ জানুয়ারি ২০২৭'}.items():
             with self.subTest(short=short):
                 self.assertIn(text, card(short))
@@ -34,12 +34,12 @@ class Schedules(unittest.TestCase):
 
     def test_moved_events_and_removed_dates(self):
         for university, dates in {'রাজশাহী বিশ্ববিদ্যালয়': ['2027-02-12', '2027-02-13', '2027-02-20'],
-                                  'খুলনা বিশ্ববিদ্যালয়': ['2027-02-04', '2027-02-05'],
+                                  'খুলনা বিশ্ববিদ্যালয় (KU)': ['2027-02-04', '2027-02-05'],
                                   'মিস্ট (MIST)': ['2027-02-05', '2027-02-06']}.items():
             events = [e['s'] for e in json.loads((ROOT / 'data/calendar.json').read_text())['events'] if e['u'] == university]
             self.assertEqual(sorted(events), dates)
         self.assertFalse(any(e['s']=='2027-01-24' and e.get('e')=='2027-01-26' and e['u'].startswith('যশোর') for e in json.loads((ROOT / 'data/calendar.json').read_text())['events']))
-        self.assertIn('গুচ্ছ (GST) — ২০ বিশ্ববিদ্যালয়', CALENDAR)
+        self.assertIn('গুচ্ছ (GST) — সাধারণ ও বিজ্ঞান-প্রযুক্তি বিশ্ববিদ্যালয়সমূহ', CALENDAR)
 
     def test_unverified_eligibility_is_not_automatically_judged(self):
         entries = [{'short':u['short'], 'name_bn':u.get('checker_name_bn',u['name_bn']), 'rules':u.get('elig_rules',[])} for u in json.loads((ROOT / 'data/universities.json').read_text())['universities']]
@@ -72,10 +72,13 @@ class Schedules(unittest.TestCase):
                 self.assertTrue(any(e['s']==date and e['u']==university for e in json.loads((ROOT / 'data/calendar.json').read_text())['events']))
 
     def test_current_schedule_corrections(self):
-        self.assertEqual(DATA['updated'], '১ ডিসেম্বর ২০২৬')
+        self.assertEqual(DATA['updated'], '১৩ ডিসেম্বর ২০২৬')
         self.assertEqual(UNIS['AAUB']['source_url']['kind'], 'official')
-        self.assertIsNone(UNIS['KhU']['apply_start'])
-        self.assertIn('আবেদনের সময়সূচি পরে জানানো হবে', card('KhU'))
+        # KhU now has a confirmed official schedule (13 Dec 2026 web check).
+        self.assertEqual(UNIS['KhU']['application_schedule']['start'], '2026-12-10T00:00:00+06:00')
+        self.assertEqual(UNIS['KhU']['application_schedule']['end'], '2027-01-10T23:59:59+06:00')
+        self.assertIn('১০ ডিসেম্বর ২০২৬', card('KhU'))
+        # GST still notes UGC approval for new member participation.
         self.assertIn('অংশগ্রহণ ইউজিসির অনুমোদনসাপেক্ষ', (ROOT / 'gst-admission.html').read_text())
         self.assertIn('১,২০০', (ROOT / 'du-admission.html').read_text())
         for page in [INDEX, CALENDAR, ELIGIBILITY]:

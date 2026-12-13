@@ -29,8 +29,14 @@
     if (isFinite(cutoff) && now > cutoff) return {rank: 0, label: 'নতুন আবেদন শুরু শেষ; জমা চলছে', kind: 'open', date: end};
     return {rank: 0, label: schedule.date_only ? 'সূচি অনুযায়ী আবেদনকাল' : 'আবেদন চলছে', kind: 'open', date: end};
   }
+  function activeSyncBucket() {
+    var btn = document.querySelector ? document.querySelector('.sync-pill.active[data-bucket]') : null;
+    if (!btn || typeof btn.getAttribute !== 'function') return 'all';
+    return btn.getAttribute('data-bucket') || 'all';
+  }
   function render() {
     var now = Date.now(), query = search.value.trim().toLocaleLowerCase('bn');
+    var bucket = activeSyncBucket();
     var ordered = cards.slice();
     ordered.forEach(function (card) {
       var uni = byId[card.dataset.file] || {};
@@ -39,7 +45,12 @@
       var badge = card.querySelector('.application-status');
       badge.textContent = state.label;
       badge.dataset.state = state.kind;
-      card.hidden = !!query && (card.textContent + ' ' + card.dataset.file).toLocaleLowerCase('bn').indexOf(query) < 0;
+      var matchSearch = !query || (card.textContent + ' ' + card.dataset.file).toLocaleLowerCase('bn').indexOf(query) >= 0;
+      var cardBucket = (typeof card.getAttribute === 'function')
+        ? (card.getAttribute('data-sync-bucket') || 'all')
+        : ((card.dataset && card.dataset.syncBucket) || 'all');
+      var matchBucket = bucket === 'all' || cardBucket === bucket;
+      card.hidden = !(matchSearch && matchBucket);
     });
     ordered.sort(function (a, b) {
       var ua = byId[a.dataset.file] || {}, ub = byId[b.dataset.file] || {}, n = 0;
@@ -59,9 +70,13 @@
     }
     if (window.refreshCardLayout) window.refreshCardLayout();
     var shown = cards.filter(function (card) { return !card.hidden; }).length;
-    count.textContent = shown.toLocaleString('bn-BD') + 'টি কার্ড';
+    /* When the auto-sync bar is present it owns the count label (and includes the bucket). */
+    if (!document.getElementById('autoSyncBar')) {
+      count.textContent = shown.toLocaleString('bn-BD') + 'টি কার্ড';
+    }
     empty.hidden = shown !== 0;
   }
+  window.__admissionHomeRender = render;
   search.addEventListener('input', render);
   sort.addEventListener('change', render);
   render();
