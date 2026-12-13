@@ -20,7 +20,7 @@ class ApplicationCalendar(unittest.TestCase):
             ('রাজশাহী বিশ্ববিদ্যালয়','2026-11-15','2026-11-30'),
             ('জগন্নাথ বিশ্ববিদ্যালয়','2026-11-25','2026-12-10'),
             ('চট্টগ্রাম বিশ্ববিদ্যালয়','2026-12-10','2027-01-10'),
-            ('কুমিল্লা বিশ্ববিদ্যালয়','2026-12-10','2026-12-31'),
+            ('কুমিল্লা বিশ্ববিদ্যালয়','2026-12-15','2026-12-31'),
             ('মিস্ট (MIST)','2027-01-05','2027-01-21'),
             ('রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয় (RUET)','2026-12-12','2027-01-07'),
         ]:
@@ -30,7 +30,7 @@ class ApplicationCalendar(unittest.TestCase):
         self.assertIn('বিকাল ৫টা', entries['কুয়েট (KUET)']['end'])
         self.assertIn('বিকাল ৫টা', UNIS['KUET']['apply_end'])
         self.assertIn('দুপুর ১২টা', UNIS['JnU']['apply_window'])
-        self.assertIsNone(UNIS['KhU']['apply_start'])
+        self.assertEqual(UNIS['KhU']['application_schedule']['start'], '2026-12-10T00:00:00+06:00')
         self.assertEqual(UNIS['AGRI']['exam_sort_date'], '2027-01-02')
 
     def test_render_filter_and_unknown_end(self):

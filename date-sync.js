@@ -78,7 +78,8 @@
     if (bd.ms <= endMs) {
       var daysLeft = endDay != null ? Math.max(0, endDay - bd.dayIndex) : Math.floor((endMs - bd.ms) / DAY_MS);
       var leftTxt = daysLeft === 0 ? 'আজই শেষ দিন' : (daysLeft === 1 ? 'আর ১ দিন বাকি' : 'আর ' + toBn(daysLeft) + ' দিন বাকি');
-      if (sched.new_start_end && bd.ms > Date.parse(sched.new_start_end)) {
+      var newStartEnd = sched.new_start_end || sched.new_application_cutoff;
+      if (newStartEnd && bd.ms > Date.parse(newStartEnd)) {
         return {
           bucket: 'open',
           noticeStatus: noticeStatus,
@@ -331,7 +332,28 @@
       bar.appendChild(group);
     }
 
+    function updateCount() {
+      var countEl = document.getElementById('cardCount');
+      var emptyEl = document.getElementById('noCards');
+      var cards = Array.prototype.slice.call(section.querySelectorAll('article.card'));
+      var visible = 0;
+      cards.forEach(function (card) { if (!card.hidden) visible++; });
+      if (countEl) {
+        countEl.textContent = visible === cards.length
+          ? 'মোট ' + toBn(cards.length) + 'টি কার্ড'
+          : toBn(visible) + ' / ' + toBn(cards.length) + 'টি কার্ড';
+      }
+      if (emptyEl) emptyEl.hidden = visible !== 0;
+    }
+
     function applyFilter() {
+      /* home.js owns search/sort/visibility on the index page; let it render so
+         we don't race and overwrite its sort or its bucket-aware visibility. */
+      if (typeof window.__admissionHomeRender === 'function') {
+        window.__admissionHomeRender();
+        updateCount();
+        return;
+      }
       var searchEl = document.getElementById('cardSearch');
       var countEl = document.getElementById('cardCount');
       var emptyEl = document.getElementById('noCards');

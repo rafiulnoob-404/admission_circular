@@ -26,8 +26,10 @@ class HomeControls(unittest.TestCase):
                 self.assertIn('অফিসিয়াল বিজ্ঞপ্তি ও তথ্য', detail)
         self.assertEqual(UNIS['CUET']['source_url']['url'], 'https://cuet.ac.bd/news/208')
         self.assertIsNone(UNIS['NU']['exam_sort_date'])
-        self.assertTrue(all(unit['exam_time'] is None for unit in UNIS['GST']['unit_list']))
-        self.assertNotIn('সি ইউনিট (বাণিজ্য) ১১:০০–১২:০০', (ROOT / 'calendar.html').read_text())
+        self.assertEqual([u['exam_time'] for u in UNIS['GST']['unit_list']], [
+            'সকাল ১১:০০–দুপুর ১২:০০', 'সকাল ১১:০০–দুপুর ১২:০০', 'সকাল ১১:০০–দুপুর ১২:০০', 'বিকাল ৩:০০–৪:০০'
+        ])
+        self.assertIn('সি ইউনিট (বাণিজ্য) ভর্তি পরীক্ষা', (ROOT / 'data/calendar.json').read_text())
         for short in ['NU', 'GST', 'CU', 'JnU', 'BUP']:
             self.assertEqual(UNIS[short]['elig_rules'], [])
             checker = [{'short':u['short'], 'rules':u.get('elig_rules',[])} for u in DATA['universities']]
@@ -54,7 +56,7 @@ controls.cardSort.value='original';controls.cardSort.fn();if(visible()[0]!=='MED
 controls.cardSearch.value='KUET';controls.cardSearch.fn();if(visible().join()!=='KUET')throw Error('search');
 controls.cardSearch.value='no-such-university';controls.cardSearch.fn();if(visible().length||controls.noCards.hidden)throw Error('empty');
 controls.cardSearch.value='';now=Date.parse('2026-12-10T17:00:01+06:00');controls.cardSearch.fn();
-if(badge('KUET')!=='আবেদনের সময় শেষ'||badge('BUET')!=='আবেদন চলছে'||badge('CU')!=='সূচি অনুযায়ী আবেদনকাল')throw Error('boundaries');
+if(badge('KUET')!=='আবেদনের সময় শেষ'||badge('BUET')!=='আবেদন চলছে'||badge('CU')!=='আবেদন চলছে')throw Error('boundaries');
 now=Date.parse('2027-01-07T15:00:01+06:00');controls.cardSearch.fn();if(badge('BUET')!=='নতুন আবেদন শুরু শেষ; জমা চলছে')throw Error('cutoff');
 now=Date.parse('2027-01-07T17:00:01+06:00');controls.cardSearch.fn();if(badge('BUET')!=='আবেদনের সময় শেষ')throw Error('submission end');
 '''
