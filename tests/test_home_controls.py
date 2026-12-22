@@ -13,7 +13,7 @@ UNIS = {u['short']: u for u in DATA['universities']}
 
 class HomeControls(unittest.TestCase):
     def test_sources_and_update_on_every_card(self):
-        self.assertEqual(len(UNIS), 24)
+        self.assertEqual(len(UNIS), 25)
         for short, uni in UNIS.items():
             with self.subTest(short=short):
                 card = re.search(r'<article\b[^>]*data-file="' + short + r'"[^>]*>.*?</article>', INDEX, re.S).group()

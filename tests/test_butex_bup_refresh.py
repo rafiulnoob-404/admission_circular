@@ -47,7 +47,8 @@ d.subj['ইংরেজি']=3.5;d.subj['গণিত']=3.5; if(check(rule,d).st
         self.assertEqual(UNIS['BUP']['application_schedule']['end'][:10], '2027-01-05')
         for day in ['2027-01-16', '2027-01-22', '2027-01-23', '2027-01-28']:
             self.assertIn(day, CAL)
-        self.assertNotIn('2027-01-14', CAL)
+        events = json.loads((ROOT / 'data/calendar.json').read_text())['events']
+        self.assertFalse(any(e['s'] == '2027-01-14' and ('BUP' in e['u'] or 'RUET' in e['u']) for e in events))
         self.assertEqual(UNIS['RUET']['exam_sort_date'], '2027-01-28')
         self.assertEqual(UNIS['RUET']['application_schedule']['start'][:10], '2026-12-12')
         self.assertIn('FMS', (ROOT / 'bup-admission.html').read_text())
@@ -56,7 +57,7 @@ d.subj['ইংরেজি']=3.5;d.subj['গণিত']=3.5; if(check(rule,d).st
         self.assertEqual(UNIS['AGRI']['exam_sort_date'], '2027-01-02')
         self.assertIn('৩,৭৯৫', UNIS['AGRI']['seats'])
         self.assertIn('১,৬০০', UNIS['AGRI']['fee'])
-        self.assertEqual(UNIS['MIST']['application_schedule']['start'], '2027-01-05T10:00:00+06:00')
+        self.assertEqual(UNIS['MIST']['application_schedule']['start'], '2026-12-21T10:00:00+06:00')
         self.assertEqual(UNIS['MIST']['exam_sort_date'], '2027-02-05')
         self.assertIn('2027-02-05', CAL)
         for name in ['index.html', 'calendar.html', 'eligibility.html']:

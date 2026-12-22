@@ -109,9 +109,9 @@ if (check(allRule, oldSsc).state !== 'fail') throw Error('oldSsc');
         subprocess.run(['node', '-e', js], check=True, capture_output=True, text=True)
 
     def test_pending_and_partial_notice_portal_checks(self):
-        # GST, KhU, CU, RUET moved to published after confirmed official notices/portals (13 Dec 2026 web check).
-        expected_pending = {'NU', 'JUST', 'SUST', 'HSTU', 'AAUB', 'CUET'}
-        expected_partial = {'CoU'}
+        # SUST, HSTU, CoU and JUST moved to published with their 2026–27 notices (22 Dec 2026 check).
+        expected_pending = {'NU', 'AAUB', 'CUET'}
+        expected_partial = set()
         actual_pending = {u['short'] for u in DATA['universities'] if u.get('notice_status') == 'pending'}
         actual_partial = {u['short'] for u in DATA['universities'] if u.get('notice_status') == 'partial'}
         self.assertEqual(actual_pending, expected_pending)
@@ -120,13 +120,12 @@ if (check(allRule, oldSsc).state !== 'fail') throw Error('oldSsc');
         for short in expected_pending:
             with self.subTest(short=short):
                 u = UNIS[short]
-                self.assertEqual(u['portal_checked_at'], '১৩ ডিসেম্বর ২০২৬')
                 self.assertTrue(u.get('portal_status_bn'))
                 detail = (ROOT / u['details_page']).read_text(encoding='utf-8')
-                self.assertIn('১৩ ডিসেম্বর ২০২৬ পোর্টাল যাচাই', detail)
+                self.assertIn(u['portal_checked_at'] + ' পোর্টাল যাচাই', detail)
 
         cou = UNIS['CoU']
-        self.assertEqual(cou['portal_checked_at'], '১৩ ডিসেম্বর ২০২৬')
+        self.assertEqual(cou['portal_checked_at'], '২২ ডিসেম্বর ২০২৬')
         self.assertTrue(cou.get('portal_status_bn'))
         cou_detail = (ROOT / cou['details_page']).read_text(encoding='utf-8')
         self.assertIn('১৩ ডিসেম্বর ২০২৬', cou_detail)
@@ -136,7 +135,7 @@ if (check(allRule, oldSsc).state !== 'fail') throw Error('oldSsc');
             with self.subTest(published=short):
                 u = UNIS[short]
                 self.assertEqual(u['notice_status'], 'published')
-                self.assertEqual(u['portal_checked_at'], '১৩ ডিসেম্বর ২০২৬')
+                self.assertEqual(u['portal_checked_at'], '২২ ডিসেম্বর ২০২৬')
                 self.assertTrue(u.get('portal_status_bn'))
 
         tbd_names = {x['u'] for x in CAL['tbd']}
@@ -205,6 +204,12 @@ const duAdmitOpen = sync.computeAdmitInfo(byShort.DU, Date.parse('2026-12-03T10:
 if (duAdmitOpen.state !== 'open') throw Error('DU admit open ' + JSON.stringify(duAdmitOpen));
 const medAdmit = sync.computeAdmitInfo(byShort.MED, dec1Noon);
 if (medAdmit.state !== 'soon' || medAdmit.daysUntil !== 13) throw Error('MED admit ' + JSON.stringify(medAdmit));
+
+// JnU's A unit closes before the overall span, so the chip must use its window first
+const jnuA = sync.computeAdmitInfo(byShort.JnU, Date.parse('2026-12-22T12:00:00+06:00'));
+if (jnuA.state !== 'open' || jnuA.daysUntil !== 3 || jnuA.label.indexOf('A ইউনিট') !== 0) throw Error('JnU A admit ' + JSON.stringify(jnuA));
+const jnuLater = sync.computeAdmitInfo(byShort.JnU, Date.parse('2026-12-27T12:00:00+06:00'));
+if (jnuLater.state !== 'open' || jnuLater.label.indexOf('A ইউনিট') >= 0) throw Error('JnU later admit ' + JSON.stringify(jnuLater));
 '''
         subprocess.run(['node', '-e', script], cwd=ROOT, check=True, capture_output=True, text=True)
 
