@@ -54,7 +54,7 @@ if(check(rules[1],d('ব্যবসায়',3.5,4)).state!=='pass')process.ex
             self.assertIn('পূর্ণাঙ্গ', (ROOT / UNIS[short]['details_page']).read_text())
         self.assertEqual(CHECKER['BUET']['rules'], [])
         for short in ['CUET']:
-            self.assertIn('সম্ভাব্য', UNIS[short]['exam_date'])
+            self.assertEqual(UNIS[short]['exam_date'], '২৩ জানুয়ারি ২০২৭')
 
 
 if __name__ == '__main__':

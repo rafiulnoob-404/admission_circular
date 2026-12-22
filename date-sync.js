@@ -132,6 +132,17 @@
     if (!adm || !adm.start || !adm.end) {
       return { state: 'none', label: '', daysUntil: null };
     }
+    /* Unit-specific windows (e.g. JnU's A unit) take priority until they close,
+       so the chip never shows the later overall deadline for an earlier unit. */
+    var unitPrefix = '';
+    var windows = adm.windows || [];
+    for (var w = 0; w < windows.length; w++) {
+      if (bd.ms <= Date.parse(windows[w].end)) {
+        unitPrefix = windows[w].unit + ' · ';
+        adm = windows[w];
+        break;
+      }
+    }
     var startMs = Date.parse(adm.start);
     var endMs = Date.parse(adm.end);
     var startDay = isoToDayIndex(adm.start);
@@ -140,12 +151,12 @@
     if (bd.ms < startMs) {
       var dStart = startDay != null ? Math.max(0, startDay - bd.dayIndex) : Math.ceil((startMs - bd.ms) / DAY_MS);
       var lbl = dStart === 0 ? 'প্রবেশপত্র আজই শুরু' : (dStart === 1 ? 'প্রবেশপত্র আগামীকাল শুরু' : 'প্রবেশপত্র ' + toBn(dStart) + ' দিন পর');
-      return { state: dStart <= 14 ? 'soon' : 'upcoming', label: lbl, daysUntil: dStart };
+      return { state: dStart <= 14 ? 'soon' : 'upcoming', label: unitPrefix + lbl, daysUntil: dStart };
     }
     if (bd.ms <= endMs) {
       var dLeft = endDay != null ? Math.max(0, endDay - bd.dayIndex) : Math.floor((endMs - bd.ms) / DAY_MS);
       var openLbl = dLeft === 0 ? 'প্রবেশপত্র আজই শেষ' : 'প্রবেশপত্র চলছে (' + toBn(dLeft) + ' দিন বাকি)';
-      return { state: 'open', label: openLbl, daysUntil: dLeft };
+      return { state: 'open', label: unitPrefix + openLbl, daysUntil: dLeft };
     }
     return { state: 'closed', label: 'প্রবেশপত্র সময় সমাপ্ত', daysUntil: -1 };
   }

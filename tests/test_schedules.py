@@ -27,7 +27,7 @@ class Schedules(unittest.TestCase):
     def test_application_windows_and_sources(self):
         for short, text in {'RU': '৩০ নভেম্বর ২০২৬', 'CU': '১০ ডিসেম্বর ২০২৬ বিকাল ৪:০০ – ১০ জানুয়ারি ২০২৭',
                             'JnU': '২৫ নভেম্বর ২০২৬ দুপুর ১২টা – ১০ ডিসেম্বর ২০২৬ রাত ১১:৫৯', 'CoU': '১৫–৩১ ডিসেম্বর ২০২৬',
-                            'MIST': '২১ জানুয়ারি ২০২৭'}.items():
+                            'MIST': '১৪ জানুয়ারি ২০২৭'}.items():
             with self.subTest(short=short):
                 self.assertIn(text, card(short))
                 self.assertIn(UNIS[short]['source_url']['url'], (ROOT / UNIS[short]['details_page']).read_text())
@@ -48,8 +48,8 @@ class Schedules(unittest.TestCase):
             self.assertEqual(next(e for e in entries if e['short'] == short)['rules'], [])
 
     def test_all_cards_remain_and_new_ones_are_mirrored(self):
-        self.assertEqual(len(UNIS), 24)
-        self.assertEqual(len(re.findall(r'<article\b[^>]*data-file=', INDEX)), 24)
+        self.assertEqual(len(UNIS), 25)
+        self.assertEqual(len(re.findall(r'<article\b[^>]*data-file=', INDEX)), 25)
         order = re.findall(r'<article\b[^>]*data-file="([^"]+)"', INDEX)
         self.assertEqual(order, [u['short'] for u in DATA['universities']])
         checker = [{'short':u['short'], 'name_bn':u.get('checker_name_bn',u['name_bn']), 'rules':u.get('elig_rules',[])} for u in json.loads((ROOT / 'data/universities.json').read_text())['universities']]
@@ -66,13 +66,13 @@ class Schedules(unittest.TestCase):
 
     def test_new_universities_dates_reach_the_calendar(self):
         for date, university in [('2027-01-02', 'কৃষি গুচ্ছ (৯ বিশ্ববিদ্যালয়)'),
-                                 ('2027-01-24', 'হাবিপ্রবি (HSTU)'),
+                                 ('2027-02-02', 'হাবিপ্রবি (HSTU)'),
                                  ('2027-01-30', 'অ্যাভিয়েশন অ্যান্ড অ্যারোস্পেস বিশ্ববিদ্যালয় (AAUB)')]:
             with self.subTest(university=university):
                 self.assertTrue(any(e['s']==date and e['u']==university for e in json.loads((ROOT / 'data/calendar.json').read_text())['events']))
 
     def test_current_schedule_corrections(self):
-        self.assertEqual(DATA['updated'], '১৩ ডিসেম্বর ২০২৬')
+        self.assertEqual(DATA['updated'], '২২ ডিসেম্বর ২০২৬')
         self.assertEqual(UNIS['AAUB']['source_url']['kind'], 'official')
         # KhU now has a confirmed official schedule (13 Dec 2026 web check).
         self.assertEqual(UNIS['KhU']['application_schedule']['start'], '2026-12-10T00:00:00+06:00')

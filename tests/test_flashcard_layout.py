@@ -31,9 +31,10 @@ class FlashCards(unittest.TestCase):
     def test_caveats_and_du_units_are_accessible(self):
         mist = re.search(r'<article\b[^>]*data-file="MIST"[^>]*>.*?</article>', INDEX, re.S).group()
         self.assertIn('৫–৬ ফেব্রুয়ারি ২০২৭', mist)
-        self.assertIn('২১ জানুয়ারি ২০২৭', mist)
+        self.assertIn('১৪ জানুয়ারি ২০২৭', mist)
         cou = re.search(r'<article\b[^>]*data-file="CoU"[^>]*>.*?</article>', INDEX, re.S).group()
-        self.assertIn('শেষ তারিখে অমিল', cou)
+        self.assertIn('১৫–৩১ ডিসেম্বর ২০২৬', cou)
+        self.assertNotIn('শেষ তারিখে অমিল', cou)
         agri = re.search(r'<article\b[^>]*data-file="AGRI"[^>]*>.*?</article>', INDEX, re.S).group()
         self.assertIn('২ জানুয়ারি ২০২৭', agri)
         self.assertIn('৩,৭৯৫', agri)

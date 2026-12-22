@@ -76,10 +76,12 @@ class JuCompleteNotice(unittest.TestCase):
         self.assertIn('ju-admission.html', card)
         cal = json.loads((ROOT / 'data/calendar.json').read_text())
         app = next(a for a in cal['applications'] if a['u'] == 'জাহাঙ্গীরনগর বিশ্ববিদ্যালয়')
-        self.assertEqual((app['s'], app['e']), ('2026-11-22', '2026-12-15'))
-        event = next(a for a in cal['events'] if a['u'] == 'জাহাঙ্গীরনগর বিশ্ববিদ্যালয়')
-        self.assertEqual((event['s'], event['e']), ('2027-01-10', '2027-01-21'))
-        self.assertIn('সম্ভাব্য', event['n'])
+        self.assertEqual((app['s'], app['e']), ('2026-11-22', '2026-12-18'))
+        events = [a for a in cal['events'] if a['u'] == 'জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']
+        self.assertEqual([a['s'] for a in events], ['2027-01-10', '2027-01-11', '2027-01-12', '2027-01-13',
+                                                  '2027-01-14', '2027-01-17', '2027-01-18', '2027-01-19'])
+        self.assertEqual(events[-1]['e'], '2027-01-21')
+        self.assertIn('notice_7_1797916487a976.pdf', DETAIL)
 
     def test_question_distribution(self):
         expected = {

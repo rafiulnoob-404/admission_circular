@@ -36,8 +36,8 @@ class ProvidedNotices(unittest.TestCase):
         u = UNIS['MIST']
         self.assertIn('উল্লেখ নেই', u['seats'])
         self.assertEqual([x['exam_time'] for x in u['unit_list']], ['সকাল ১০টা–১১টা', 'সকাল ৯টা–১২টা', 'বিকাল ২টা–৪টা'])
-        self.assertEqual(u['application_schedule']['start'], '2027-01-05T10:00:00+06:00')
-        self.assertEqual(u['application_schedule']['end'], '2027-01-21T23:59:59+06:00')
+        self.assertEqual(u['application_schedule']['start'], '2026-12-21T10:00:00+06:00')
+        self.assertEqual(u['application_schedule']['end'], '2027-01-14T23:59:59+06:00')
         mist_page = (ROOT / 'mist-admission.html').read_text()
         for item in ('১,৩০০', '১,৫০০', '১,১০০', 'গণিত ২৫', 'প্রতিটিতে ৩.৫০', '01769024054', 'Mathematics and Data Science'):
             self.assertIn(item, mist_page)
@@ -49,9 +49,9 @@ class ProvidedNotices(unittest.TestCase):
         rules = UNIS['JU']['elig_rules']
         self.assertEqual(rules, CHECKER['JU']['rules'])
         self.assertTrue(all(r['partial'] for r in rules))
-        self.assertEqual((APPS['জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']['s'], APPS['জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']['e']), ('2026-11-22', '2026-12-15'))
+        self.assertEqual((APPS['জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']['s'], APPS['জাহাঙ্গীরনগর বিশ্ববিদ্যালয়']['e']), ('2026-11-22', '2026-12-18'))
         self.assertIn('১,৮৪৮টি', UNIS['JU']['seats'])
-        self.assertIn('সম্ভাব্য', UNIS['JU']['exam_date'])
+        self.assertIn('১০–২১ জানুয়ারি ২০২৭', UNIS['JU']['exam_date'])
         self.assertIn('row.rule.partial', ELIG)
         check = re.search(r'function check\(rule,d\)\{.*?\n\}', ELIG, re.S).group()
         script = 'function bn(v){return String(v)};function fmt(v){return v.toFixed(2)};\n' + check + '\nconst rules=' + json.dumps(rules, ensure_ascii=False) + r''';
