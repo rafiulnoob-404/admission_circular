@@ -29,6 +29,7 @@ INDEX_PATH = ROOT / "index.html"
 
 EXPECTED_ROW_LABELS = [
     "ফরম পূরণ / আবেদন",
+    "আবেদন ফি",
     "ভর্তি পরীক্ষা",
     "যোগ্যতা",
     "আসন সংখ্যা",
@@ -77,16 +78,18 @@ PENDING_PORTALS = [
 
 def canonical_rows(u: dict) -> list[tuple[str, str]]:
     apply_txt = u.get("card_apply_text") or u.get("apply_window") or ""
+    fee_txt = u.get("fee") or "প্রকাশিত হয়নি (বিজ্ঞপ্তি অপেক্ষমাণ)"
     exam_txt = u.get("card_exam_text") or u.get("exam_date") or ""
     elig_txt = u.get("elig_summary") or ""
     seats_txt = u.get("seats") or ""
     type_txt = u.get("exam_type") or ""
     return [
         (EXPECTED_ROW_LABELS[0], apply_txt),
-        (EXPECTED_ROW_LABELS[1], exam_txt),
-        (EXPECTED_ROW_LABELS[2], elig_txt),
-        (EXPECTED_ROW_LABELS[3], seats_txt),
-        (EXPECTED_ROW_LABELS[4], type_txt),
+        (EXPECTED_ROW_LABELS[1], fee_txt),
+        (EXPECTED_ROW_LABELS[2], exam_txt),
+        (EXPECTED_ROW_LABELS[3], elig_txt),
+        (EXPECTED_ROW_LABELS[4], seats_txt),
+        (EXPECTED_ROW_LABELS[5], type_txt),
     ]
 
 

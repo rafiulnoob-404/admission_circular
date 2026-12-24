@@ -201,17 +201,18 @@
         var u = byShort[short];
         if (!u) return;
 
-        /* Auto-sync the 5 canonical flash-rows & flash-meta from universities.json */
+        /* Auto-sync the 6 canonical flash-rows & flash-meta from universities.json */
         var rows = card.querySelectorAll('.flash-summary .flash-row p');
-        if (rows.length === 5) {
+        if (rows.length === 6) {
           var expectedVals = [
             u.card_apply_text || u.apply_window || '',
+            u.fee || 'প্রকাশিত হয়নি (বিজ্ঞপ্তি অপেক্ষমাণ)',
             u.card_exam_text || u.exam_date || '',
             u.elig_summary || '',
             u.seats || '',
             u.exam_type || ''
           ];
-          for (var i = 0; i < 5; i++) {
+          for (var i = 0; i < 6; i++) {
             var baseP = rows[i];
             if (i === 0) {
               /* Preserve or update base text + live countdown pill in row 0 */

@@ -9,10 +9,10 @@ INDEX = (ROOT / 'index.html').read_text()
 DATA = json.loads((ROOT / 'data/universities.json').read_text())
 CHECKER = [{'short':u['short'], 'name_bn':u.get('checker_name_bn',u['name_bn']), 'rules':u.get('elig_rules',[])} for u in DATA['universities']]
 
-EXPECTED_ORDER = ['ফরম পূরণ / আবেদন', 'ভর্তি পরীক্ষা', 'যোগ্যতা', 'আসন সংখ্যা', 'পরীক্ষার ধরন']
+EXPECTED_ORDER = ['ফরম পূরণ / আবেদন', 'আবেদন ফি', 'ভর্তি পরীক্ষা', 'যোগ্যতা', 'আসন সংখ্যা', 'পরীক্ষার ধরন']
 
 class EligibilityBriefs(unittest.TestCase):
-    def test_five_row_order_and_mirrored_eligibility_on_every_card(self):
+    def test_six_row_order_and_mirrored_eligibility_on_every_card(self):
         self.assertEqual(len(DATA['universities']), 25)
         for uni in DATA['universities']:
             with self.subTest(uni=uni['short']):
@@ -20,10 +20,10 @@ class EligibilityBriefs(unittest.TestCase):
                 self.assertNotIn('class="elig-brief"', card)
                 rows = re.findall(r'<div class="flash-row"><b>(.*?)</b><p>(.*?)</p></div>', card, re.S)
                 self.assertEqual([r[0] for r in rows], EXPECTED_ORDER)
-                self.assertEqual(html.unescape(rows[2][1]), uni['elig_summary'])
-                self.assertEqual(html.unescape(rows[3][1]), uni['seats'])
-                self.assertEqual(html.unescape(rows[4][1]), uni['exam_type'])
-                self.assertLess(len(rows[2][1]), 220)
+                self.assertEqual(html.unescape(rows[3][1]), uni['elig_summary'])
+                self.assertEqual(html.unescape(rows[4][1]), uni['seats'])
+                self.assertEqual(html.unescape(rows[5][1]), uni['exam_type'])
+                self.assertLess(len(rows[3][1]), 220)
 
     def test_medical_current_notice_and_partial_checker(self):
         med = next(u for u in DATA['universities'] if u['short'] == 'MED')
