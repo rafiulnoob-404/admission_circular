@@ -1,4 +1,4 @@
-"""Regression tests for zero-image policy, exact 5-row card order, and Nov 29 fact-check."""
+"""Regression tests for zero-image policy, exact 6-row card order, and Nov 29 fact-check."""
 import json
 import re
 import unittest
@@ -26,8 +26,8 @@ class CardOrderAndZeroImages(unittest.TestCase):
             self.assertNotIn('<img', txt.lower(), f'Found <img> in {path.name}')
             self.assertNotIn('.jpg', txt.lower(), f'Found .jpg reference in {path.name}')
 
-    def test_all_22_cards_exact_five_row_order(self):
-        expected = ['ফরম পূরণ / আবেদন', 'ভর্তি পরীক্ষা', 'যোগ্যতা', 'আসন সংখ্যা', 'পরীক্ষার ধরন']
+    def test_all_25_cards_exact_six_row_order(self):
+        expected = ['ফরম পূরণ / আবেদন', 'আবেদন ফি', 'ভর্তি পরীক্ষা', 'যোগ্যতা', 'আসন সংখ্যা', 'পরীক্ষার ধরন']
         cards = re.findall(r'<article\b[^>]*data-file="([^"]+)"[^>]*>(.*?)</article>', INDEX, re.S)
         self.assertEqual(len(cards), 25)
         for short, body in cards:
