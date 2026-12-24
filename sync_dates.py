@@ -112,6 +112,68 @@ def build_summary_html(u: dict) -> str:
     return '<div class="flash-summary">' + "".join(parts) + "</div>"
 
 
+def build_shortlist_html(u: dict) -> str:
+    text = u.get("card_shortlist_text")
+    if not text:
+        return ""
+    return f'<div class="flash-caveat">{html.escape(text, quote=False)}</div>'
+
+
+def build_unit_table_html(u: dict) -> str:
+    unit_list = u.get("unit_list") or []
+    if not unit_list:
+        return ""
+    has_fee = any(r.get("fee") for r in unit_list)
+    head_cells = ['<th class="uname">ইউনিট</th>', '<th class="udetail">পরীক্ষা</th>']
+    if has_fee:
+        head_cells.append('<th class="ufee">ফি</th>')
+    rows = []
+    for r in unit_list:
+        detail_parts = [r.get("exam_date") or ""]
+        if r.get("exam_time"):
+            detail_parts.append(r["exam_time"])
+        if r.get("detail"):
+            detail_parts.append(r["detail"])
+        detail = " · ".join(p for p in detail_parts if p)
+        cells = [
+            f'<td class="uname">{html.escape(r.get("name") or "", quote=False)}</td>',
+            f'<td class="udetail">{html.escape(detail, quote=False)}</td>',
+        ]
+        if has_fee:
+            cells.append(f'<td class="ufee">{html.escape(r.get("fee") or "", quote=False)}</td>')
+        rows.append('<tr class="urow">' + "".join(cells) + "</tr>")
+    if rows:
+        rows[-1] = rows[-1].replace('<tr class="urow">', '<tr class="urow last">', 1)
+    tbl_cls = "unit-table has-fee" if has_fee else "unit-table"
+    return (
+        f'<div class="unit-block"><table class="{tbl_cls}">'
+        f'<thead><tr>{"".join(head_cells)}</tr></thead>'
+        f'<tbody>{"".join(rows)}</tbody></table></div>'
+    )
+
+
+_CAVEAT_RE = re.compile(r'\s*<div class="flash-caveat">.*?</div>', re.S)
+_UNITBLOCK_RE = re.compile(r'\s*<div class="unit-block">.*?</table></div>', re.S)
+
+
+def sync_card_blocks(u: dict, new_body: str, drifts: list[str], short: str) -> str:
+    expected = build_shortlist_html(u) + build_unit_table_html(u)
+    had_caveat = bool(_CAVEAT_RE.search(new_body))
+    had_unit = bool(_UNITBLOCK_RE.search(new_body))
+    if (had_caveat or had_unit) and not expected:
+        drifts.append(f"{short}: unexpected flash-caveat/unit-block in index.html")
+    new_body = _CAVEAT_RE.sub("", new_body)
+    new_body = _UNITBLOCK_RE.sub("", new_body)
+    if expected:
+        meta_match = re.search(r'\s*<div class="flash-meta">', new_body)
+        if not meta_match:
+            drifts.append(f"{short}: missing .flash-meta in index.html")
+            return new_body
+        new_body = new_body[: meta_match.start()] + expected + new_body[meta_match.start() :]
+    return new_body
+
+
+
 def sync_index_html(data: dict, index_text: str) -> tuple[str, list[str]]:
     drifts: list[str] = []
     updated_index = index_text
@@ -155,6 +217,9 @@ def sync_index_html(data: dict, index_text: str) -> tuple[str, list[str]]:
                 )
         else:
             drifts.append(f"{short}: missing .flash-summary block in index.html")
+
+        # 1b. Sync optional যোগ্য তালিকা caveat & full unit table
+        new_body = sync_card_blocks(u, new_body, drifts, short)
 
         # 2. Sync flash-meta
         exp_meta = canonical_meta(u)

@@ -241,6 +241,80 @@
           }
         }
 
+        /* Sync optional যোগ্য তালিকা caveat & full unit table from universities.json */
+        var metaAnchor = metaEl || card.querySelector('.notice-links');
+        var caveat = card.querySelector('.flash-caveat');
+        var expCav = u.card_shortlist_text || '';
+        if (expCav) {
+          if (!caveat && metaAnchor) {
+            caveat = document.createElement('div');
+            caveat.className = 'flash-caveat';
+            metaAnchor.parentNode.insertBefore(caveat, metaAnchor);
+          }
+          if (caveat && caveat.textContent !== expCav) {
+            caveat.textContent = expCav;
+          }
+        } else if (caveat && caveat.parentNode) {
+          caveat.parentNode.removeChild(caveat);
+        }
+
+        var unitList = u.unit_list || [];
+        var unitBlock = card.querySelector('.unit-block');
+        if (unitList.length && metaAnchor) {
+          var unitSig = unitList.map(function (r) {
+            return [r.name, r.exam_date || '', r.exam_time || '', r.detail || '', r.fee || ''].join('\u0001');
+          }).join('\u0002');
+          if (!unitBlock) {
+            unitBlock = document.createElement('div');
+            unitBlock.className = 'unit-block';
+            metaAnchor.parentNode.insertBefore(unitBlock, metaAnchor);
+          }
+          if (unitBlock.getAttribute('data-unit-sig') !== unitSig) {
+            var hasFee = unitList.some(function (r) { return r.fee; });
+            var table = document.createElement('table');
+            table.className = hasFee ? 'unit-table has-fee' : 'unit-table';
+            var thead = document.createElement('thead');
+            var headRow = document.createElement('tr');
+            [['th', 'uname', 'ইউনিট'], ['th', 'udetail', 'পরীক্ষা']].forEach(function (cfg) {
+              var th = document.createElement(cfg[0]);
+              th.className = cfg[1];
+              th.textContent = cfg[2];
+              headRow.appendChild(th);
+            });
+            if (hasFee) {
+              var thFee = document.createElement('th');
+              thFee.className = 'ufee';
+              thFee.textContent = 'ফি';
+              headRow.appendChild(thFee);
+            }
+            thead.appendChild(headRow);
+            table.appendChild(thead);
+            var tbody = document.createElement('tbody');
+            unitList.forEach(function (r) {
+              var tr = document.createElement('tr');
+              tr.className = 'urow';
+              var parts = [r.exam_date || '', r.exam_time || '', r.detail || ''].filter(Boolean);
+              [[r.name, 'uname'], [parts.join(' · '), 'udetail'], [r.fee || '', 'ufee']].forEach(function (cfg) {
+                if (cfg[1] === 'ufee' && !hasFee) return;
+                var td = document.createElement('td');
+                td.className = cfg[1];
+                td.textContent = cfg[0];
+                tr.appendChild(td);
+              });
+              tbody.appendChild(tr);
+            });
+            Array.prototype.forEach.call(tbody.children, function (tr, idx, arr) {
+              if (idx === arr.length - 1) tr.className = 'urow last';
+            });
+            table.appendChild(tbody);
+            unitBlock.setAttribute('data-unit-sig', unitSig);
+            unitBlock.innerHTML = '';
+            unitBlock.appendChild(table);
+          }
+        } else if (unitBlock && unitBlock.parentNode) {
+          unitBlock.parentNode.removeChild(unitBlock);
+        }
+
         var appInfo = computeApplicationInfo(u, nowMs);
         var examInfo = computeExamInfo(u, nowMs);
         var admitInfo = computeAdmitInfo(u, nowMs);

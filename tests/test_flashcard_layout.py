@@ -29,6 +29,39 @@ class FlashCards(unittest.TestCase):
                 if u['references'].get('news_url'):
                     self.assertIn(u['references']['news_url'], detail)
 
+    def test_unit_tables_and_shortlist_notes_mirror_json(self):
+        for u in DATA:
+            with self.subTest(university=u['short']):
+                card = re.search(r'<article\b[^>]*data-file="' + u['short'] + r'"[^>]*>.*?</article>', INDEX, re.S).group()
+                unit_list = u.get('unit_list') or []
+                self.assertEqual(card.count('<div class="unit-block">'), 1 if unit_list else 0)
+                if unit_list:
+                    block = re.search(r'<div class="unit-block"><table class="([^"]+)">(.*?)</table></div>', card, re.S)
+                    self.assertIsNotNone(block)
+                    has_fee = any(r.get('fee') for r in unit_list)
+                    self.assertEqual(block.group(1), 'unit-table has-fee' if has_fee else 'unit-table')
+                    urows = re.findall(r'<tr class="urow(?: last)?">(.*?)</tr>', block.group(2), re.S)
+                    self.assertEqual(len(urows), len(unit_list))
+                    for r, row_html in zip(unit_list, urows):
+                        self.assertIn(html.escape(r['name'], quote=False), row_html)
+                        if r.get('fee'):
+                            self.assertIn(html.escape(r['fee'], quote=False), row_html)
+                    self.assertEqual(block.group(2).count('urow last'), 1)
+                sl = u.get('card_shortlist_text')
+                caveats = re.findall(r'<div class="flash-caveat">(.*?)</div>', card, re.S)
+                self.assertEqual(len(caveats), 1 if sl else 0)
+                if sl:
+                    self.assertEqual(html.unescape(caveats[0]), sl)
+                    self.assertIn('যোগ্য', caveats[0])
+
+    def test_mark_based_shortlists_name_hsc_marks(self):
+        for short in ('BUET', 'BUTEX'):
+            card = re.search(r'<article\b[^>]*data-file="' + short + r'"[^>]*>.*?</article>', INDEX, re.S).group()
+            cav = re.search(r'<div class="flash-caveat">(.*?)</div>', card, re.S).group(1)
+            self.assertIn('HSC', cav)
+            self.assertIn('নম্বর', cav)
+            self.assertIn('GPA ছাড়া', cav)
+
     def test_caveats_and_du_units_are_accessible(self):
         mist = re.search(r'<article\b[^>]*data-file="MIST"[^>]*>.*?</article>', INDEX, re.S).group()
         self.assertIn('৫–৬ ফেব্রুয়ারি ২০২৭', mist)
