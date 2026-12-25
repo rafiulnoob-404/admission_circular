@@ -119,14 +119,11 @@ def build_shortlist_html(u: dict) -> str:
     return f'<div class="flash-caveat">{html.escape(text, quote=False)}</div>'
 
 
-def shortlist_available(u: dict) -> bool:
-    """যোগ্য তালিকা আছে কি না — True only when the circular says the list
-    has been / will be published (shortlist evidence exists)."""
-    return bool(u.get("card_shortlist_text"))
-
-
 def build_notes_html(u: dict) -> str:
-    """Card-only note rows: বিশেষ শর্ত + যোগ্য তালিকা status (when unknown)."""
+    """Card-only note rows: বিশেষ শর্ত · ফলাফল প্রকাশ · GPA যোগ্যতা.
+
+    যোগ্য তালিকা স্থিতি shown only via `.flash-caveat` when real data exists —
+    never as a placeholder (unknown ⇒ row absent, not "এখনো জানানো হয়নি")."""
     parts = []
     sc = (u.get("special_condition") or "").strip()
     if sc:
@@ -134,10 +131,11 @@ def build_notes_html(u: dict) -> str:
             '<div class="flash-note special"><b>বিশেষ শর্ত</b>'
             f"<p>{html.escape(sc, quote=False)}</p></div>"
         )
-    if not shortlist_available(u):
+    res = (u.get("result_date") or "").strip()
+    if res:
         parts.append(
-            '<div class="flash-note shortlist-note no"><b>যোগ্য তালিকা</b>'
-            "<p>যোগ্য তালিকা প্রকাশের তথ্য এখনো জানানো হয়নি</p></div>"
+            '<div class="flash-note result-note"><b>ফলাফল প্রকাশ</b>'
+            f"<p>{html.escape(res, quote=False)}</p></div>"
         )
     gpa = (u.get("gpa_requirement") or "").strip()
     if gpa:
@@ -183,7 +181,7 @@ def build_unit_table_html(u: dict) -> str:
 
 _CAVEAT_RE = re.compile(r'\s*<div class="flash-caveat">.*?</div>', re.S)
 _UNITBLOCK_RE = re.compile(r'\s*<div class="unit-block">.*?</table></div>', re.S)
-_NOTE_RE = re.compile(r'\s*<div class="flash-note (special|shortlist-note|gpa-note)\b[^>]*>.*?</p></div>', re.S)
+_NOTE_RE = re.compile(r'\s*<div class="flash-note (special|shortlist-note|gpa-note|result-note)\b[^>]*>.*?</p></div>', re.S)
 
 
 def sync_card_blocks(u: dict, new_body: str, drifts: list[str], short: str) -> str:

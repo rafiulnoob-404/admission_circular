@@ -219,9 +219,8 @@
   .flash-note.special b { color: #6b5605; }
   .flash-note.gpa-note { background: #fbfdff; color: #1f3f5e; }
   .flash-note.gpa-note b { color: #1f3f5e; }
-  .flash-note.shortlist-note.no { background: #faf9fb; color: #4d4552; border-top: 1px solid #e7e4ec; }
-  .flash-note.shortlist-note.no b { color: #4d4552; }
-  .flash-note.shortlist-note.yes { background: #eefaf1; color: #14521f; border-top: 1px solid #c9ecd2; }
+  .flash-note.result-note { background: #f2fdf5; color: #14532d; border-top: 1px solid #cdeed6; }
+  .flash-note.result-note b { color: #14532d; }
   @media (max-width: 700px) {
     .flash-note { padding-left: 14px; padding-right: 14px; }
   }

@@ -178,8 +178,8 @@
 - নাম (`.bnname/.enname`) · আবেদন ও পরীক্ষার **ঢাকা-সময় কাউন্টডাউন** (ডট-sync দিয়ে লাইভ; `date-sync.js`)
 - আবেদনের তারিখ (সীমা) · ভর্তি পরীক্ষার তারিখ (সীমা) — ফ্ল্যাশ-রো ১ ও ৩
 - **ইউনিটভিত্তিক পরীক্ষার তারিখ + ফি + মানবণ্টন টেবিল** (`.unit-block`/`.unit-table`; কার্ডে যা আছে বিস্তারিত পাতার ৩ নং অংশেও ঠিক হুবহু তাই)
-- যোগ্যতা + (আছে হলে) **GPA যোগ্যতা** নোট (`.flash-note.gpa-note`)
-- **যোগ্য তালিকা আছে কি না** — `.flash-caveat` (থাকলে, `card_shortlist_text` থেকে) অথবা `.flash-note.shortlist-note.no` (না জানানো হলে)
+- যোগ্যতা + (আছে হলে) **GPA যোগ্যতা** নোট (`.flash-note.gpa-note`) · **ফলাফল প্রকাশ** নোট (`.flash-note.result-note`, `result_date`)
+- **যোগ্য তালিকা** — `.flash-caveat` শুধু তথ্য জানা থাকলে (`card_shortlist_text`); না জানা থাকলে কোনো প্লেসহোল্ডার রো নেই
 - **বিশেষ শর্ত** (`.flash-note.special`, `special_condition` থেকে)
 - বিস্তারিত লিংক (`.dlbtn`-পাশে `.notice-links a`) + **ভর্তি ওয়েব লিংক** (`.foot .site .sitelnk`, `site`/অফিসিয়াল URL থেকে সিঙ্ক)
 
@@ -193,6 +193,6 @@
 
 **জেনারেটেড মার্কার:** বিস্তারিত পাতায় `<!-- GENERATED:DETAIL:START/END -->` — মাঝের অংশ হাতে সম্পাদনা করা যাবে না। মূল authored অংশ `data/detail_authored.json`-এ সংরক্ষিত (ইচ্ছাকৃতভাবে কমিট করা — ফ্রেশ ক্লোনে বিল্ড পুনরুৎপাদনের জন্য)।
 
-**নতুন CSS ক্লাস (`readable.css`):** `.flash-note` (`.special`/`.gpa-note`/`.shortlist-note.yes/.no`) · `.detail-structured` · `.harvested` · `.basic-table` (নাম ১২.৫rem) · `.dept-table` · `.unit-fee-table` · `.official-source.refonly#reference-links`
+**নতুন CSS ক্লাস (`readable.css`):** `.flash-note` (`.special`/`.result-note`/`.gpa-note`) · `.detail-structured` · `.harvested` · `.basic-table` (নাম ১২.৫rem) · `.dept-table` · `.unit-fee-table` · `.official-source.refonly#reference-links`
 
 **ওয়ার্কফ্লো:** JSON সম্পাদনা → `python3 build_details.py` → `python3 build_details.py --check && python3 sync_dates.py --check` → `python3 -m pytest` → `CARD_MAP.md`/`README.md` লগ।

@@ -8,8 +8,9 @@ generated from one source (`data/universities.json` via `build_details.py` →
 * every detail page shows the same six numbered sections in order;
 * the per-unit exam table is byte-identical in content on the card and on the
   detail page (same source);
-* the spec-required card items exist (বিশেষ শর্ত, GPA, যোগ্য তালিকা status,
-  বিস্তারিত লিংক, ভর্তি ওয়েব লিংক);
+* the spec-required card items exist (বিশেষ শর্ত, GPA, ফলাফল প্রকাশ note when
+  a result date is published, বিস্তারিত লিংক, ভর্তি ওয়েব লিংক); যোগ্য তালিকা
+  shows only a caveat with real data — never a placeholder;
 * no card or detail page defers information to a link — the phrases
   "দেখুন / দেখো / যাচাই করুন" must not appear (info is in-page or honestly
   pending; links live at the end of the page as references).
@@ -113,13 +114,29 @@ class UniformStructure(unittest.TestCase):
             if (u.get('gpa_requirement') or '').strip():
                 self.assertIn('gpa-note', card,
                               f"{u['short']}: gpa_requirement set but GPA note missing on card")
-            # যোগ্য তালিকা আছে কি না — one of the two states on every card
+            # যোগ্য তালিকা — caveat when known; placeholder row is banned
             has_caveat = 'class="flash-caveat"' in card
-            has_no_note = 'shortlist-note no' in card
             self.assertEqual(bool(u.get('card_shortlist_text')), has_caveat,
                              f"{u['short']}: shortlist caveat mismatch")
-            self.assertTrue(has_caveat or has_no_note,
-                            f"{u['short']}: missing যোগ্য তালিকা status on card")
+            self.assertNotIn('shortlist-note', card,
+                             f"{u['short']}: placeholder যোগ্য তালিকা row must not be rendered")
+            self.assertNotIn('এখনো জানানো হয়নি', card,
+                             f"{u['short']}: placeholder text banned on cards")
+            # ফলাফল প্রকাশ — note only when the circular publishes a result date
+            result = (u.get('result_date') or '').strip()
+            if result:
+                self.assertIn('result-note', card,
+                              f"{u['short']}: result_date set but result note missing on card")
+                self.assertIn('ফলাফল প্রকাশ', card)
+                self.assertIn(result.split(' (')[0], card,
+                              f"{u['short']}: result date not shown on card")
+            else:
+                self.assertNotIn('result-note', card,
+                                 f"{u['short']}: unexpected result note on card")
+            # ৫. বাকি তথ্য row for known result dates (details page)
+            if result:
+                self.assertIn('ফলাফল: ' + result, PAGES[u['short']],
+                              f"{u['short']}: result date missing from details page")
 
     def test_detail_pages_mark_shared_table_as_shared(self):
         for short, html in PAGES.items():

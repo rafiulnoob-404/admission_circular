@@ -172,7 +172,7 @@ def shortlist_available(u: dict) -> tuple[bool, str]:
         return True, u["card_shortlist_text"]
     if has(u.get("shortlist_date")) and not not_published(u.get("shortlist_date")):
         return True, f"যোগ্য তালিকা: {u['shortlist_date']}"
-    return False, "যোগ্য তালিকা প্রকাশের তথ্য এখনো জানানো হয়নি"
+    return False, ""
 
 
 def special_condition(u: dict) -> str:
@@ -230,6 +230,8 @@ def basic_info_rows(u: dict) -> list[tuple[str, str]]:
         rows.append(("আবেদন ফি", u["fee"]))
     if has(u.get("seats")):
         rows.append(("আসন সংখ্যা", strip_defer(u["seats"])))
+    if has(u.get("result_date")):
+        rows.append(("ফলাফল প্রকাশ", strip_defer(u["result_date"])))
     if has(u.get("centers")):
         rows.append(("পরীক্ষা কেন্দ্র", strip_defer(u["centers"])))
     if has(u.get("department_count")):
@@ -249,9 +251,6 @@ def other_info(u: dict) -> list[str]:
         out.append("ক্লাস শুরু: " + strip_defer(u["class_start"]))
     if has(u.get("elig_summary")) and "জানানো হবে" not in u["elig_summary"]:
         out.append("আবেদনযোগ্যতা (সারাংশ): " + strip_defer(u["elig_summary"]))
-    avail, lbl = shortlist_available(u)
-    if not avail:
-        out.append(lbl)
     if has(u.get("note")):
         out.append("অন্যান্য: " + strip_defer(u["note"]))
     return out

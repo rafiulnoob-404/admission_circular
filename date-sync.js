@@ -258,7 +258,7 @@
           caveat.parentNode.removeChild(caveat);
         }
 
-        /* Sync বিশেষ শর্ত / যোগ্য তালিকা / GPA note rows from universities.json */
+        /* Sync বিশেষ শর্ত / ফলাফল প্রকাশ / GPA note rows from universities.json — never placeholders */
         function syncNoteRow(cardEl, classKey, label, text) {
           var anchor = cardEl.querySelector('.flash-meta');
           var node = cardEl.querySelector('.flash-note.' + classKey);
@@ -283,9 +283,10 @@
           }
         }
         syncNoteRow(card, 'special', 'বিশেষ শর্ত', u.special_condition || '');
-        var shortlistNoteText = u.card_shortlist_text ? '' : 'যোগ্য তালিকা প্রকাশের তথ্য এখনো জানানো হয়নি';
-        syncNoteRow(card, 'shortlist-note', 'যোগ্য তালিকা', shortlistNoteText);
+        syncNoteRow(card, 'result-note', 'ফলাফল প্রকাশ', u.result_date || '');
         syncNoteRow(card, 'gpa-note', 'GPA যোগ্যতা', u.gpa_requirement || '');
+        /* remove stale placeholder rows left by older builds */
+        syncNoteRow(card, 'shortlist-note', 'যোগ্য তালিকা', '');
 
         var unitList = u.unit_list || [];
         var unitBlock = card.querySelector('.unit-block');
