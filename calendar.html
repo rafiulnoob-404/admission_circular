@@ -515,7 +515,7 @@ col.c-d{width:19%} col.c-u{width:28%} col.c-x{width:37%} col.c-l{width:16%}
 <div class="cards" id="pendingNotices" aria-label="পূর্ণ বিজ্ঞপ্তি অপেক্ষমাণ প্রতিষ্ঠানসমূহ"></div>
 <div style="height:14px"></div>
 <div class="cards" id="tbd"></div>
-<p class="hint" style="margin-top:14px">তারিখ পরিবর্তন হতে পারে। <a href="afmc-admission.html">এএফএমসি ও এএমসি বিজ্ঞপ্তি</a>, <a href="bmu-admission.html">মেরিটাইম ইউনিভার্সিটি বিজ্ঞপ্তি</a>, <a href="kuet-admission.html">কুয়েটের অফিসিয়াল নির্দেশিকা</a> এবং <a href="jnu-admission.html">জবির বিস্তারিত বিজ্ঞপ্তি</a> দেখুন। সূত্র ও বিস্তারিত প্রতিটি বিশ্ববিদ্যালয়ের কার্ডে দেখুন; আবেদনের আগে সংশ্লিষ্ট প্রতিষ্ঠানের অফিসিয়াল বিজ্ঞপ্তি যাচাই করুন।</p>
+<p class="hint" style="margin-top:14px">তারিখ পরিবর্তন হতে পারে। <a href="afmc-admission.html">এএফএমসি ও এএমসি বিজ্ঞপ্তি</a>, <a href="bmu-admission.html">মেরিটাইম ইউনিভার্সিটি বিজ্ঞপ্তি</a>, <a href="kuet-admission.html">কুয়েটের অফিসিয়াল নির্দেশিকা</a> এবং <a href="jnu-admission.html">জবির বিস্তারিত বিজ্ঞপ্তি</a>। সূত্র ও বিস্তারিত প্রতিটি বিশ্ববিদ্যালয়ের কার্ডেই আছে; আবেদনের আগে সংশ্লিষ্ট প্রতিষ্ঠানের অফিসিয়াল বিজ্ঞপ্তি মিলিয়ে নিন।</p>
 </div>
 <script>
 var APPLICATIONS = [], ADMIT_CARDS = [], EV = [], TBD = [], VER = [];
@@ -560,7 +560,7 @@ function render(){
     }else{
       stHtml='<span class="deadline-countdown is-closed">সমাপ্ত</span>';
     }
-    appOut+='<tr class="urow"><td>'+a.u+'</td><td>'+a.start+'</td><td>'+a.end+'</td><td>'+stHtml+'</td><td><a href="'+a.url+'" target="_blank" rel="noopener">দেখুন ↗</a></td></tr>';
+    appOut+='<tr class="urow"><td>'+a.u+'</td><td>'+a.start+'</td><td>'+a.end+'</td><td>'+stHtml+'</td><td><a href="'+a.url+'" target="_blank" rel="noopener">বিস্তারিত ↗</a></td></tr>';
   });
   appOut+='</tbody></table></div></article>';
  }
@@ -596,7 +596,7 @@ function render(){
       }
     }
     var uTitle='<b>'+a.u+'</b>'+(a.sub?'<br><small>'+a.sub+'</small>':'');
-    admitOut+='<tr class="urow"><td>'+uTitle+'</td><td>'+a.start+'</td><td>'+a.end+'</td><td>'+stHtml+'</td><td><a href="'+a.url+'" target="_blank" rel="noopener">দেখুন ↗</a></td></tr>';
+    admitOut+='<tr class="urow"><td>'+uTitle+'</td><td>'+a.start+'</td><td>'+a.end+'</td><td>'+stHtml+'</td><td><a href="'+a.url+'" target="_blank" rel="noopener">বিস্তারিত ↗</a></td></tr>';
   });
   admitOut+='</tbody></table></div></article>';
  }
@@ -611,7 +611,7 @@ function render(){
    var e=r.e,diff=Math.round((r.sd-today)/864e5),left=e.t==="মতভেদ"?"দিন অনিশ্চিত":r.past?"শেষ":(diff<=0?"চলছে":bn(diff)+" দিন"),soon=!r.past&&diff<=14;
    var d=bn(r.sd.getDate())+(e.e?"–"+bn(r.ed.getDate())+" "+MON[r.ed.getMonth()]:"");
    var sub=e.e?"":DAY[r.sd.getDay()];
-   out+='<tr class="urow'+(r.past?" past":"")+(soon?" soon":"")+'"><td class="cdate">'+d+(sub?'<small>'+sub+'</small>':'')+'</td><td class="cuni">'+e.u+(e.t?'<span class="tg">'+e.t+'</span>':'')+(VER.indexOf(e.u)>=0?'<span class="vf" title="সূত্র ও যাচাইয়ের তারিখ কার্ডে দেখুন">✔ যাচাইকৃত</span>':'')+'</td><td class="cdet">'+e.n+'</td><td class="cleft">'+left+'</td></tr>';});
+   out+='<tr class="urow'+(r.past?" past":"")+(soon?" soon":"")+'"><td class="cdate">'+d+(sub?'<small>'+sub+'</small>':'')+'</td><td class="cuni">'+e.u+(e.t?'<span class="tg">'+e.t+'</span>':'')+(VER.indexOf(e.u)>=0?'<span class="vf" title="সূত্র ও যাচাইয়ের তারিখ কার্ডে আছে">✔ যাচাইকৃত</span>':'')+'</td><td class="cdet">'+e.n+'</td><td class="cleft">'+left+'</td></tr>';});
   out+='</tbody></table></div></article>';});
  document.getElementById("cards").innerHTML=out||'<div class="empty">কিছু পাওয়া যায়নি</div>';
  var t="";if(!uv)TBD.forEach(function(x){if(q&&(x.u+" "+x.n).toLowerCase().indexOf(q)<0)return;

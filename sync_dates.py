@@ -119,6 +119,35 @@ def build_shortlist_html(u: dict) -> str:
     return f'<div class="flash-caveat">{html.escape(text, quote=False)}</div>'
 
 
+def shortlist_available(u: dict) -> bool:
+    """যোগ্য তালিকা আছে কি না — True only when the circular says the list
+    has been / will be published (shortlist evidence exists)."""
+    return bool(u.get("card_shortlist_text"))
+
+
+def build_notes_html(u: dict) -> str:
+    """Card-only note rows: বিশেষ শর্ত + যোগ্য তালিকা status (when unknown)."""
+    parts = []
+    sc = (u.get("special_condition") or "").strip()
+    if sc:
+        parts.append(
+            '<div class="flash-note special"><b>বিশেষ শর্ত</b>'
+            f"<p>{html.escape(sc, quote=False)}</p></div>"
+        )
+    if not shortlist_available(u):
+        parts.append(
+            '<div class="flash-note shortlist-note no"><b>যোগ্য তালিকা</b>'
+            "<p>যোগ্য তালিকা প্রকাশের তথ্য এখনো জানানো হয়নি</p></div>"
+        )
+    gpa = (u.get("gpa_requirement") or "").strip()
+    if gpa:
+        parts.append(
+            '<div class="flash-note gpa-note"><b>GPA যোগ্যতা</b>'
+            f"<p>{html.escape(gpa, quote=False)}</p></div>"
+        )
+    return "".join(parts)
+
+
 def build_unit_table_html(u: dict) -> str:
     unit_list = u.get("unit_list") or []
     if not unit_list:
@@ -154,16 +183,18 @@ def build_unit_table_html(u: dict) -> str:
 
 _CAVEAT_RE = re.compile(r'\s*<div class="flash-caveat">.*?</div>', re.S)
 _UNITBLOCK_RE = re.compile(r'\s*<div class="unit-block">.*?</table></div>', re.S)
+_NOTE_RE = re.compile(r'\s*<div class="flash-note (special|shortlist-note|gpa-note)\b[^>]*>.*?</p></div>', re.S)
 
 
 def sync_card_blocks(u: dict, new_body: str, drifts: list[str], short: str) -> str:
-    expected = build_shortlist_html(u) + build_unit_table_html(u)
+    expected = build_shortlist_html(u) + build_unit_table_html(u) + build_notes_html(u)
     had_caveat = bool(_CAVEAT_RE.search(new_body))
     had_unit = bool(_UNITBLOCK_RE.search(new_body))
-    if (had_caveat or had_unit) and not expected:
+    if (had_caveat or had_unit) and not (build_shortlist_html(u) + build_unit_table_html(u)):
         drifts.append(f"{short}: unexpected flash-caveat/unit-block in index.html")
     new_body = _CAVEAT_RE.sub("", new_body)
     new_body = _UNITBLOCK_RE.sub("", new_body)
+    new_body = _NOTE_RE.sub("", new_body)
     if expected:
         meta_match = re.search(r'\s*<div class="flash-meta">', new_body)
         if not meta_match:
@@ -172,6 +203,45 @@ def sync_card_blocks(u: dict, new_body: str, drifts: list[str], short: str) -> s
         new_body = new_body[: meta_match.start()] + expected + new_body[meta_match.start() :]
     return new_body
 
+
+
+SITE_ICON = (
+    '<span class="ic"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle>'
+    '<path d="M3 12h18M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18z" fill="none" '
+    'stroke="#fff" stroke-width="1.4"></path></svg></span>'
+)
+
+
+def build_site_html(host: str) -> str:
+    host = host.strip().replace("https://", "").replace("http://", "").strip("/")
+    return (
+        f'<div class="site">{SITE_ICON}'
+        f'<a class="sitelnk" href="https://{host}/" rel="noopener" target="_blank">'
+        f'<span class="en">{html.escape(host, quote=False)}</span></a></div>'
+    )
+
+
+def sync_site_link(u: dict, new_body: str, drifts: list[str], short: str) -> str:
+    """Card must carry the admission web link (spec). Source: u['site'], else
+    host of references.official_url."""
+    host = (u.get("site") or "").strip()
+    if not host:
+        official = (u.get("references") or {}).get("official_url") or ""
+        m = re.match(r'https?://([^/]+)', official)
+        if m:
+            host = m.group(1)
+    if not host:
+        drifts.append(f"{short}: no site/official_url for card web link")
+        return new_body
+    expected = build_site_html(host)
+    m = re.search(r'<div class="site">.*?</div>', new_body, re.S)
+    if not m:
+        drifts.append(f"{short}: missing .site block in card")
+        return new_body
+    if m.group(0) != expected:
+        drifts.append(f"{short}: admission web link synced")
+        new_body = new_body[: m.start()] + expected + new_body[m.end():]
+    return new_body
 
 
 def sync_index_html(data: dict, index_text: str) -> tuple[str, list[str]]:
@@ -239,7 +309,10 @@ def sync_index_html(data: dict, index_text: str) -> tuple[str, list[str]]:
         else:
             drifts.append(f"{short}: missing .flash-meta in index.html")
 
-        # 3. Verify detail page exists and link matches
+        # 3. Sync admission web link in card footer (spec: প্রতিটি কার্ডে ভর্তি ওয়েব লিংক)
+        new_body = sync_site_link(u, new_body, drifts, short)
+
+        # 4. Verify detail page exists and link matches
         details_page = u.get("details_page")
         if details_page:
             if not (ROOT / details_page).exists():

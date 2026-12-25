@@ -51,7 +51,9 @@ if(check(rules[1],d('ব্যবসায়',3.5,4)).state!=='pass')process.ex
             self.assertEqual(UNIS[short]['elig_rules'], [])
             self.assertEqual(CHECKER[short]['rules'], [])
             self.assertIn(date, CAL)
-            self.assertIn('পূর্ণাঙ্গ', (ROOT / UNIS[short]['details_page']).read_text())
+            # Neither page may pretend the full notice exists; each must carry
+            # an honest pending/awaiting marker instead.
+            self.assertIn('অপেক্ষমাণ', (ROOT / UNIS[short]['details_page']).read_text())
         self.assertEqual(CHECKER['BUET']['rules'], [])
         for short in ['CUET']:
             self.assertEqual(UNIS[short]['exam_date'], '২৩ জানুয়ারি ২০২৭')
