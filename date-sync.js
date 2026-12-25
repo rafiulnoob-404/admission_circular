@@ -234,7 +234,7 @@
 
         var metaEl = card.querySelector('.flash-meta');
         if (metaEl && u.card_updated) {
-          var srcPart = u.card_meta_source || ('সূত্রের তারিখ: ' + ((u.references && u.references.source_date) || 'উৎসে দেখুন'));
+          var srcPart = u.card_meta_source || ('সূত্রের তারিখ: ' + ((u.references && u.references.source_date) || 'প্রকাশিত হয়নি'));
           var expMeta = 'কার্ড আপডেট: ' + u.card_updated + ' · ' + srcPart;
           if (metaEl.textContent !== expMeta) {
             metaEl.textContent = expMeta;
@@ -257,6 +257,36 @@
         } else if (caveat && caveat.parentNode) {
           caveat.parentNode.removeChild(caveat);
         }
+
+        /* Sync বিশেষ শর্ত / ফলাফল প্রকাশ / GPA note rows from universities.json — never placeholders */
+        function syncNoteRow(cardEl, classKey, label, text) {
+          var anchor = cardEl.querySelector('.flash-meta');
+          var node = cardEl.querySelector('.flash-note.' + classKey);
+          var t = (text || '').trim();
+          if (t && anchor && anchor.parentNode) {
+            if (!node) {
+              node = document.createElement('div');
+              node.className = 'flash-note ' + classKey;
+              var b = document.createElement('b');
+              b.textContent = label;
+              var p = document.createElement('p');
+              node.appendChild(b);
+              node.appendChild(p);
+              anchor.parentNode.insertBefore(node, anchor);
+            }
+            var pEl = node.querySelector('p');
+            if (pEl && pEl.textContent !== t) {
+              pEl.textContent = t;
+            }
+          } else if (node && node.parentNode) {
+            node.parentNode.removeChild(node);
+          }
+        }
+        syncNoteRow(card, 'special', 'বিশেষ শর্ত', u.special_condition || '');
+        syncNoteRow(card, 'result-note', 'ফলাফল প্রকাশ', u.result_date || '');
+        syncNoteRow(card, 'gpa-note', 'GPA যোগ্যতা', u.gpa_requirement || '');
+        /* remove stale placeholder rows left by older builds */
+        syncNoteRow(card, 'shortlist-note', 'যোগ্য তালিকা', '');
 
         var unitList = u.unit_list || [];
         var unitBlock = card.querySelector('.unit-block');
@@ -527,7 +557,7 @@
         html += '<tr class="urow"><td><b>' + u.name_bn + '</b> (' + u.short + ')</td>' +
           '<td>' + (u.exam_date || 'পরে জানানো হবে') + '</td>' +
           '<td>' + stBadge + (u.portal_status_bn || '') + '</td>' +
-          '<td><a href="' + u.details_page + '" target="_blank" rel="noopener">দেখুন ↗</a></td></tr>';
+          '<td><a href="' + u.details_page + '" target="_blank" rel="noopener">বিস্তারিত পাতা ↗</a></td></tr>';
       });
 
       html += '</tbody></table></div></article>';

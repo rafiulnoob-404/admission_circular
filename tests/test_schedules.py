@@ -34,8 +34,8 @@ class Schedules(unittest.TestCase):
 
     def test_moved_events_and_removed_dates(self):
         for university, dates in {'রাজশাহী বিশ্ববিদ্যালয়': ['2027-02-12', '2027-02-13', '2027-02-20'],
-                                  'খুলনা বিশ্ববিদ্যালয় (KU)': ['2027-02-04', '2027-02-05'],
-                                  'মিস্ট (MIST)': ['2027-02-05', '2027-02-06']}.items():
+                                  'খুলনা বিশ্ববিদ্যালয় (KU)': ['2027-02-04', '2027-02-05', '2027-02-22'],
+                                  'মিস্ট (MIST)': ['2027-01-18', '2027-02-05', '2027-02-06']}.items():
             events = [e['s'] for e in json.loads((ROOT / 'data/calendar.json').read_text())['events'] if e['u'] == university]
             self.assertEqual(sorted(events), dates)
         self.assertFalse(any(e['s']=='2027-01-24' and e.get('e')=='2027-01-26' and e['u'].startswith('যশোর') for e in json.loads((ROOT / 'data/calendar.json').read_text())['events']))
