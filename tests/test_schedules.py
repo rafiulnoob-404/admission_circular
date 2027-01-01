@@ -48,8 +48,8 @@ class Schedules(unittest.TestCase):
             self.assertEqual(next(e for e in entries if e['short'] == short)['rules'], [])
 
     def test_all_cards_remain_and_new_ones_are_mirrored(self):
-        self.assertEqual(len(UNIS), 25)
-        self.assertEqual(len(re.findall(r'<article\b[^>]*data-file=', INDEX)), 25)
+        self.assertEqual(len(UNIS), 28)
+        self.assertEqual(len(re.findall(r'<article\b[^>]*data-file=', INDEX)), 28)
         order = re.findall(r'<article\b[^>]*data-file="([^"]+)"', INDEX)
         self.assertEqual(order, [u['short'] for u in DATA['universities']])
         checker = [{'short':u['short'], 'name_bn':u.get('checker_name_bn',u['name_bn']), 'rules':u.get('elig_rules',[])} for u in json.loads((ROOT / 'data/universities.json').read_text())['universities']]
@@ -72,7 +72,7 @@ class Schedules(unittest.TestCase):
                 self.assertTrue(any(e['s']==date and e['u']==university for e in json.loads((ROOT / 'data/calendar.json').read_text())['events']))
 
     def test_current_schedule_corrections(self):
-        self.assertEqual(DATA['updated'], '২২ ডিসেম্বর ২০২৬')
+        self.assertEqual(DATA['updated'], '১ জানুয়ারি ২০২৭')
         self.assertEqual(UNIS['AAUB']['source_url']['kind'], 'official')
         # KhU now has a confirmed official schedule (13 Dec 2026 web check).
         self.assertEqual(UNIS['KhU']['application_schedule']['start'], '2026-12-10T00:00:00+06:00')

@@ -26,10 +26,10 @@ class CardOrderAndZeroImages(unittest.TestCase):
             self.assertNotIn('<img', txt.lower(), f'Found <img> in {path.name}')
             self.assertNotIn('.jpg', txt.lower(), f'Found .jpg reference in {path.name}')
 
-    def test_all_25_cards_exact_six_row_order(self):
+    def test_all_cards_exact_six_row_order(self):
         expected = ['ফরম পূরণ / আবেদন', 'আবেদন ফি', 'ভর্তি পরীক্ষা', 'যোগ্যতা', 'আসন সংখ্যা', 'পরীক্ষার ধরন']
         cards = re.findall(r'<article\b[^>]*data-file="([^"]+)"[^>]*>(.*?)</article>', INDEX, re.S)
-        self.assertEqual(len(cards), 25)
+        self.assertEqual(len(cards), 28)
         for short, body in cards:
             with self.subTest(card=short):
                 rows = re.findall(r'<div class="flash-row"><b>(.*?)</b><p>(.*?)</p></div>', body, re.S)

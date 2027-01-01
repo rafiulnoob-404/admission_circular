@@ -110,8 +110,8 @@ if (check(allRule, oldSsc).state !== 'fail') throw Error('oldSsc');
 
     def test_pending_and_partial_notice_portal_checks(self):
         # SUST, HSTU, CoU and JUST moved to published with their 2026–27 notices (22 Dec 2026 check).
-        expected_pending = {'NU', 'AAUB', 'CUET'}
-        expected_partial = set()
+        expected_pending = {'NU', 'AAUB', 'IUT', 'DCU', 'DUET'}
+        expected_partial = {'CUET'}
         actual_pending = {u['short'] for u in DATA['universities'] if u.get('notice_status') == 'pending'}
         actual_partial = {u['short'] for u in DATA['universities'] if u.get('notice_status') == 'partial'}
         self.assertEqual(actual_pending, expected_pending)

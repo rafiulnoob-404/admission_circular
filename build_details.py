@@ -562,6 +562,11 @@ def transform_detail(page: str, u: dict, model: dict, store: dict) -> str:
     parts.append("<h2>৬. রেফারেন্স লিংক (শুধু)</h2>")
     parts.append('<p class="small">উপরের ১–৫ নম্বর অংশে প্রয়োজনীয় সব তথ্য এই পৃষ্ঠাতেই দেওয়া আছে। '
                  'নিচের লিংকগুলো কেবল তথ্যসূত্র ও যাচাইয়ের জন্য রাখা হলো।</p>')
+    result_sources = (u.get("references") or {}).get("result_sources") or {}
+    if result_sources:
+        links = [f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer">{esc(label)}</a>'
+                 for label, url in result_sources.items()]
+        parts.append('<h3>ফলাফলের তথ্যসূত্র</h3><ul><li>' + "</li><li>".join(links) + "</li></ul>")
     if buckets["ref"]:
         parts.append(render_harvested(buckets["ref"]))
     # keep the existing official-source + card-history blocks (tests depend on
