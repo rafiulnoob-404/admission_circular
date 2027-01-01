@@ -13,7 +13,7 @@ EXPECTED_ORDER = ['ফরম পূরণ / আবেদন', 'আবেদন �
 
 class EligibilityBriefs(unittest.TestCase):
     def test_six_row_order_and_mirrored_eligibility_on_every_card(self):
-        self.assertEqual(len(DATA['universities']), 25)
+        self.assertEqual(len(DATA['universities']), 28)
         for uni in DATA['universities']:
             with self.subTest(uni=uni['short']):
                 card = re.search(r'<article\b[^>]*data-file="' + uni['short'] + r'"[^>]*>.*?</article>', INDEX, re.S).group()

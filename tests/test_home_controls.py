@@ -13,7 +13,7 @@ UNIS = {u['short']: u for u in DATA['universities']}
 
 class HomeControls(unittest.TestCase):
     def test_sources_and_update_on_every_card(self):
-        self.assertEqual(len(UNIS), 25)
+        self.assertEqual(len(UNIS), 28)
         for short, uni in UNIS.items():
             with self.subTest(short=short):
                 card = re.search(r'<article\b[^>]*data-file="' + short + r'"[^>]*>.*?</article>', INDEX, re.S).group()
@@ -24,7 +24,7 @@ class HomeControls(unittest.TestCase):
                 if ref['news_url']:
                     self.assertIn(ref['news_url'], detail)
                 self.assertIn('অফিসিয়াল বিজ্ঞপ্তি ও তথ্য', detail)
-        self.assertEqual(UNIS['CUET']['source_url']['url'], 'https://cuet.ac.bd/news/208')
+        self.assertEqual(UNIS['CUET']['source_url']['url'], 'https://admission.cuet.ac.bd/')
         self.assertIsNone(UNIS['NU']['exam_sort_date'])
         self.assertEqual([u['exam_time'] for u in UNIS['GST']['unit_list']], [
             'সকাল ১১:০০–দুপুর ১২:০০', 'সকাল ১১:০০–দুপুর ১২:০০', 'সকাল ১১:০০–দুপুর ১২:০০', 'বিকাল ৩:০০–৪:০০'

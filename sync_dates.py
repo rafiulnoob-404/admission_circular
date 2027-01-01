@@ -53,6 +53,7 @@ CALENDAR_APP_MAP = {
     "BUP": "বাংলাদেশ ইউনিভার্সিটি অব প্রফেশনালস (BUP)",
     "MIST": "মিস্ট (MIST)",
     "RUET": "রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয় (RUET)",
+    "CUET": "চট্টগ্রাম প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয় (CUET)",
     "BUTEX": "বাংলাদেশ টেক্সটাইল বিশ্ববিদ্যালয় (BUTEX)",
     "AFMC": "আর্মড ফোর্সেস, আর্মি ও নেভি মেডিকেল কলেজ (AFMC/AMC)",
     "BMU": "বাংলাদেশ মেরিটাইম ইউনিভার্সিটি (BMU)",
@@ -73,6 +74,8 @@ PENDING_PORTALS = [
     ("CU", "চট্টগ্রাম বিশ্ববিদ্যালয়", "https://admission.cu.ac.bd/"),
     ("CoU", "কুমিল্লা বিশ্ববিদ্যালয়", "https://www.cou.ac.bd/"),
     ("IUT", "আইইউটি (IUT)", "https://admission.iutoic-dhaka.edu/"),
+    ("DCU", "ঢাকা সেন্ট্রাল ইউনিভার্সিটি", "https://dcu.ac.bd/dcu_v03/notice.php"),
+    ("DUET", "ডুয়েট (DUET)", "https://www.duet.ac.bd/admission/undergraduate/notices"),
 ]
 
 
